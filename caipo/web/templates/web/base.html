@@ -12,6 +12,7 @@
   <link rel="icon" href="{% static 'web/mark.svg' %}" type="image/svg+xml">
   {% block navigation_assets %}{% if navigation %}
     <script src="{% static 'web/navigation.js' %}" defer></script>
+    <script src="{% static 'web/guide.js' %}" defer></script>
     {% if navigation.help_panel %}
       <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
       <script src="{% static 'web/htmx/htmx.min.js' %}" defer></script>
@@ -31,17 +32,24 @@
       </a>
       {% block navigation %}{% if navigation %}
         <nav id="primary-nav" class="primary-nav" aria-label="{% translate 'Primary' %}" data-menu-label="{% translate 'Menu' %}">
-          {% for group in navigation.groups %}
-            <span class="primary-nav__group-label" aria-hidden="true">{{ group.label }}</span>
-            <span class="primary-nav__list">
-              {% for item in group.items %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
-            </span>
-          {% endfor %}
-          <span class="primary-nav__spacer"></span>
-          <span class="account-menu">
-            {% for item in navigation.account_items %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
-            <a class="account-menu__who" href="{% url 'login' %}"{% if navigation.on_account_page %} aria-current="page"{% endif %}><span class="avatar" aria-hidden="true">{{ navigation.initials }}</span><span>{% translate "Your account" %}</span></a>
-          </span>
+          <div class="primary-nav__list">
+            {% for item in navigation.items %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+            {% for menu in navigation.menus %}
+              <details class="nav-menu" name="nav-menu">
+                <summary{% if menu.current %} class="is-current"{% endif %}>{{ menu.label }}{% if menu.current %} <span class="visually-hidden">{% translate "(current section)" %}</span>{% endif %}</summary>
+                <div class="nav-menu__panel">
+                  {% for item in menu.items %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+                </div>
+              </details>
+            {% endfor %}
+          </div>
+          <details class="nav-menu nav-menu--account" name="nav-menu">
+            <summary{% if navigation.in_account_menu %} class="is-current"{% endif %}><span class="avatar" aria-hidden="true">{{ navigation.initials }}</span><span>{% translate "Account" %}</span>{% if navigation.in_account_menu %} <span class="visually-hidden">{% translate "(current section)" %}</span>{% endif %}</summary>
+            <div class="nav-menu__panel">
+              <a href="{% url 'login' %}"{% if navigation.on_account_page %} aria-current="page"{% endif %}>{% translate "Your account" %}</a>
+              {% for item in navigation.account_items %}<a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+            </div>
+          </details>
         </nav>
       {% endif %}{% endblock %}
     </div>
@@ -61,6 +69,6 @@
       </nav>
     </div>
   </footer>
-  {% block help_panel %}{% if navigation.help_panel %}{% include "web/includes/help_panel.html" %}{% endif %}{% endblock %}
+  {% block help_panel %}{% if navigation.help_panel %}{% include "web/includes/help_panel.html" %}{% else %}<a class="guide guide-link" href="{% url 'help' %}">{% include "web/includes/guide.svg" %}<span class="guide__name">{% translate "Help" %}</span></a>{% endif %}{% endblock %}
 </body>
 </html>

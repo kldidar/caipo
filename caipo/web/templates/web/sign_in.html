@@ -7,10 +7,13 @@
 
 {% block content %}
   {% if user.is_authenticated %}
-    <header class="page-header">
-      <p class="eyebrow">{% translate "Your account" %}</p>
-      <h1>{% translate "Signed in" %}</h1>
-      <p class="lede">{% blocktranslate with email=user.email %}You are signed in as {{ email }}.{% endblocktranslate %}</p>
+    <header class="page-header page-header--account">
+      {% if navigation %}<span class="avatar avatar--large" aria-hidden="true">{{ navigation.initials }}</span>{% endif %}
+      <div>
+        <p class="eyebrow">{% translate "Your account" %}</p>
+        <h1>{% translate "Signed in" %}</h1>
+        <p class="lede wrap-anywhere">{% blocktranslate with email=user.email %}You are signed in as {{ email }}.{% endblocktranslate %}</p>
+      </div>
     </header>
     {% if last_recovery %}
       <p role="status">{% blocktranslate with recovered_at=last_recovery|date:"c" %}The two-step verification of your account was revoked through recovery at {{ recovered_at }}. If you did not ask for that, tell an Administrator yourself, and not through this site.{% endblocktranslate %} <a href="{% url 'second-factor-history' %}">{% translate "Recovery history" %}</a></p>

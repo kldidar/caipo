@@ -1,5 +1,5 @@
 {% load i18n %}<details class="help-panel" hx-get="{% url 'help-ask' %}" hx-trigger="toggle once" hx-target="find .help-panel__body">
-  <summary class="help-panel__button">{% translate "Help" %}</summary>
+  <summary class="guide">{% include "web/includes/guide.svg" %}<span class="guide__name">{% translate "Ask AI" %}</span> <span class="visually-hidden">{% translate "(help assistant)" %}</span></summary>
   <section class="help-panel__body" aria-label="{% translate 'Help assistant' %}">
     <p><a href="{% url 'help-ask' %}">{% translate "Ask the help assistant about CAIPO" %}</a></p>
   </section>

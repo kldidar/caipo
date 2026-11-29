@@ -7,14 +7,17 @@
 {% block content %}
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__inner">
-      <p class="eyebrow">{% translate "Research platform" %}</p>
-      <h1 id="hero-title">{% translate "Evidence on AI policy and economic transformation in Central Asia" %}</h1>
-      <p class="lede">{% translate "CAIPO records public policy sources with their provenance, keeps the core AI policy corpus apart from broader contextual policy, and compares countries on economic indicators in three separate layers, with every gap in the data left visible." %}</p>
-      <div class="actions">
-        <a class="button" href="{% url 'login' %}">{% translate "Sign in to the workspace" %}</a>
-        {% if instance.registration_open %}<a class="button button--secondary" href="{% url 'register' %}">{% translate "Create an account" %}</a>{% endif %}
-        <a class="button button--secondary" href="{% url 'about' %}">{% translate "About CAIPO" %}</a>
+      <div>
+        <p class="eyebrow">{% translate "Research platform" %}</p>
+        <h1 id="hero-title">{% translate "Evidence on AI policy and economic transformation in Central Asia" %}</h1>
+        <p class="lede">{% translate "CAIPO records public policy sources with their provenance, keeps the core AI policy corpus apart from broader contextual policy, and compares countries on economic indicators in three separate layers, with every gap in the data left visible." %}</p>
+        <div class="actions">
+          <a class="button" href="{% url 'login' %}">{% translate "Sign in to the workspace" %}</a>
+          {% if instance.registration_open %}<a class="button button--secondary" href="{% url 'register' %}">{% translate "Create an account" %}</a>{% endif %}
+          <a class="button button--secondary" href="{% url 'about' %}">{% translate "About CAIPO" %}</a>
+        </div>
       </div>
+      {% include "web/includes/astrolabe.svg" %}
     </div>
   </section>
 
