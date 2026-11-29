@@ -34,6 +34,9 @@ def instance_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         "POSTGRES_PORT": "5432",
         "GROQ_API_KEY": "TEST-groq-key-not-real",
         "CAIPO_SHARED_PASSWORD": TEST_SHARED_PASSWORD,
+        # Set, so that the tests show that these settings do not read them.
+        "GOOGLE_CLIENT_ID": "TEST-client",
+        "GOOGLE_CLIENT_SECRET": "TEST-client-secret-not-real",
     }.items():
         monkeypatch.setenv(name, value)
     loaded = set(sys.modules)
@@ -77,6 +80,7 @@ def test_the_instance_closes_what_sends_a_message_and_publishes_its_shared_accou
     assert instance["DEMONSTRATION_INSTANCE"] is True
     assert instance["REGISTRATION_OPEN"] is False
     assert instance["PASSWORD_RESET_OPEN"] is False
+    assert instance["GOOGLE_SIGN_IN_OPEN"] is False
     assert instance["SHARED_ACCOUNT_EMAIL"] == "demo.reader@caipo.test"
     assert instance["SHARED_ACCOUNT_PASSWORD"] == TEST_SHARED_PASSWORD
     assert instance["CLIENT_ADDRESS_HEADER"] == "HTTP_CF_CONNECTING_IP"
@@ -95,5 +99,32 @@ def test_the_instance_does_not_start_without_the_shared_password(
 def test_every_other_environment_has_no_instance_switch_turned() -> None:
     assert base.DEMONSTRATION_INSTANCE is False
     assert base.REGISTRATION_OPEN is True and base.PASSWORD_RESET_OPEN is True
+    assert base.GOOGLE_SIGN_IN_OPEN is False
     assert base.SHARED_ACCOUNT_EMAIL == "" and base.SHARED_ACCOUNT_PASSWORD == ""
     assert base.CLIENT_ADDRESS_HEADER == ""
+
+
+@pytest.mark.usefixtures("instance_environment")
+def test_production_never_turns_sign_in_with_google_on() -> None:
+    # ADR-0027 point 18, whatever the environment holds.
+    production = runpy.run_module("caipo.config.settings.production")
+
+    for settings in (production, _instance()):
+        assert settings["GOOGLE_SIGN_IN_OPEN"] is False
+        assert settings["GOOGLE_CLIENT_ID"] == settings["GOOGLE_CLIENT_SECRET"] == ""
+
+
+@pytest.mark.usefixtures("instance_environment")
+@pytest.mark.parametrize(
+    ("client", "secret", "on"),
+    [("TEST", "TEST", True), ("TEST", "", False), ("", "TEST", False), ("", "", False)],
+)
+def test_development_turns_sign_in_with_google_on_only_with_both_values(
+    monkeypatch: pytest.MonkeyPatch, client: str, secret: str, on: bool
+) -> None:
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", client)
+    monkeypatch.setenv("GOOGLE_CLIENT_SECRET", secret)
+
+    development = runpy.run_module("caipo.config.settings.development")
+
+    assert development["GOOGLE_SIGN_IN_OPEN"] is on

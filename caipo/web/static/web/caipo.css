@@ -1585,6 +1585,16 @@ main p[role="alert"]:not(form [role="alert"]),
   margin-top: var(--s-2);
 }
 
+.auth__google {
+  margin-top: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+.auth__google form {
+  margin-bottom: var(--s-3);
+}
+
 .auth__links {
   margin-top: var(--s-5);
   padding-top: var(--s-4);

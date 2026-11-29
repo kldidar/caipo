@@ -25,6 +25,8 @@ MAY_NAME_NOBODY = [
     "password_reset_requested",
     "password_reset_failed",
     "mfa_recovery_failed",
+    "external_login_failure",
+    "external_login_unavailable",
 ]
 # Who decides for another account: on an enrolment request (ADR-0014) and on a
 # recovery request (ADR-0017).
@@ -102,6 +104,9 @@ def test_the_event_types_are_exactly_these() -> None:
         "mfa_recovery_authorized",
         "mfa_recovery_completed",
         "mfa_recovery_break_glass",
+        "external_login_success",
+        "external_login_failure",
+        "external_login_unavailable",
     ]
 
 

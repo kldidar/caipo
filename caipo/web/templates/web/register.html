@@ -31,6 +31,7 @@
     <button type="submit">{% translate "Create the account" %}</button>
   </form>
   <p class="muted"><small>{% translate "CAIPO keeps your email address and a record of when the account was registered and used. Nothing else is asked for." %}</small></p>
+  {% include "web/includes/google_button.html" %}
   <p class="auth__links"><a href="{% url 'login' %}">{% translate "Already have an account? Sign in" %}</a></p>
   {% endif %}
 {% endblock %}

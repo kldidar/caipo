@@ -21,6 +21,10 @@ dependencies = [
     "gunicorn>=26.2,<27",
     # Binary wheels keep local setup free of a C toolchain. Revisit for production images.
     "psycopg[binary]>=3.3,<4",
+    # Checks the signature and the claims of Google's ID tokens, and nothing
+    # else (ADR-0027). The standard library has no JWT or RSA verification,
+    # and Google advises against writing it. MIT licence.
+    "pyjwt>=2.15,<3",
     # Capped below 6.5 because kombu, which Celery (ADR-0004, Proposed) depends on,
     # requires redis<6.5. Raising this cap would make Celery uninstallable.
     "redis>=6.4,<6.5",
@@ -121,6 +125,7 @@ forbidden_modules = [
     "caipo.accounts.apps",
     "caipo.accounts.authentication",
     "caipo.accounts.authorization",
+    "caipo.accounts.google",
     "caipo.accounts.management",
     "caipo.accounts.migrations",
     "caipo.accounts.models",
@@ -146,6 +151,7 @@ forbidden_modules = [
     "caipo.accounts.apps",
     "caipo.accounts.authentication",
     "caipo.accounts.authorization",
+    "caipo.accounts.google",
     "caipo.accounts.management",
     "caipo.accounts.migrations",
     "caipo.accounts.models",
@@ -170,6 +176,7 @@ forbidden_modules = [
     "caipo.accounts.apps",
     "caipo.accounts.authentication",
     "caipo.accounts.authorization",
+    "caipo.accounts.google",
     "caipo.accounts.management",
     "caipo.accounts.migrations",
     "caipo.accounts.models",
@@ -183,6 +190,17 @@ allow_indirect_imports = true
 ignore_imports = [
     # Tests read the audit records a service wrote.
     "caipo.articles.tests.** -> caipo.accounts.models",
+]
+
+[[tool.importlinter.contracts]]
+name = "Sign-in with Google (ADR-0027): the pages reach Google's module only through the services of accounts"
+type = "forbidden"
+source_modules = ["caipo.web"]
+forbidden_modules = ["caipo.accounts.google"]
+allow_indirect_imports = true
+ignore_imports = [
+    # Tests read the fixed addresses that a page must send the browser to.
+    "caipo.web.tests.** -> caipo.accounts.google",
 ]
 
 [[tool.importlinter.contracts]]

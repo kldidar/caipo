@@ -41,6 +41,7 @@ from caipo.accounts.models import (
     AuthenticationEvent,
     AuthenticationEventType,
     BreakGlassAction,
+    ExternalIdentity,
     MfaRecoveryRequest,
     RoleEvent,
     RoleEventType,
@@ -171,6 +172,11 @@ def roles_of(user: User) -> frozenset[Role]:
     if user.pk is None:
         return frozenset()
     return _granted_roles(user.pk, active_accounts_only=False)
+
+
+def has_external_identity(user: User) -> bool:
+    """Whether the account is signed in to with Google, and so has no password (ADR-0027)."""
+    return ExternalIdentity.objects.filter(user=user).exists()
 
 
 def enrollment_expires_at(device: TotpDevice) -> datetime:
@@ -877,7 +883,11 @@ class AccountDetail:
 def _registered_ids(user_ids: list[int]) -> frozenset[int]:
     return frozenset(
         AccountEvent.objects.filter(
-            event_type=AccountEventType.ACCOUNT_REGISTERED, user_id__in=user_ids
+            event_type__in=[
+                AccountEventType.ACCOUNT_REGISTERED,
+                AccountEventType.ACCOUNT_REGISTERED_EXTERNALLY,
+            ],
+            user_id__in=user_ids,
         ).values_list("user_id", flat=True)
     )
 
@@ -949,7 +959,13 @@ def account_for_administration(
         summary=summary,
         role_history=history,
         is_actor=context.user.pk == user.pk,
-        grantable=tuple(role for role in Role if role not in summary.roles),
+        grantable=tuple(
+            role
+            for role in Role
+            if role not in summary.roles
+            # An account made with Google can only be a Reader (ADR-0027).
+            and (role == Role.READER or not has_external_identity(user))
+        ),
     )
 
 

@@ -203,9 +203,9 @@ class RoleEvent(AppendOnlyModel):
     grant that creates the first Administrator is made by an operator at the
     server, before any account exists that could be its actor. It has no
     actor, says so in its reason, and can exist at most once. And the Reader
-    role that a person takes by registering on the site (ADR-0021) is granted
-    by nobody: it has no actor, says so in its reason, and can exist at most
-    once for each account.
+    role that a person takes by registering on the site, with an email address
+    (ADR-0021) or with Google (ADR-0027), is granted by nobody: it has no
+    actor, says so in its reason, and can exist at most once for each account.
     """
 
     # PROTECT: an event must never disappear because an account did. Accounts
@@ -316,6 +316,15 @@ class AuthenticationEventType(models.TextChoices):
         "mfa_recovery_break_glass",
         _("Second-factor recovery by break-glass"),
     )
+    # Sign-in with Google (ADR-0027). A refusal counts towards the limit on
+    # refused sign-ins from a source. Google giving no usable answer is
+    # nobody's refusal, and has a limit of its own.
+    EXTERNAL_LOGIN_SUCCESS = "external_login_success", _("Signed in with Google")
+    EXTERNAL_LOGIN_FAILURE = "external_login_failure", _("Sign-in with Google refused")
+    EXTERNAL_LOGIN_UNAVAILABLE = (
+        "external_login_unavailable",
+        _("Google gave no answer for a sign-in"),
+    )
 
 
 class BreakGlassAction(models.TextChoices):
@@ -334,12 +343,15 @@ DECISION_EVENT_TYPES = (
 )
 
 # The events that can name nobody: what was submitted, an email address, a
-# reset token, or a second-factor challenge, may belong to no account.
+# reset token, a second-factor challenge, or a code from Google, may belong to
+# no account.
 USERLESS_EVENT_TYPES = (
     AuthenticationEventType.LOGIN_FAILURE,
     AuthenticationEventType.PASSWORD_RESET_REQUESTED,
     AuthenticationEventType.PASSWORD_RESET_FAILED,
     AuthenticationEventType.MFA_RECOVERY_FAILED,
+    AuthenticationEventType.EXTERNAL_LOGIN_FAILURE,
+    AuthenticationEventType.EXTERNAL_LOGIN_UNAVAILABLE,
 )
 
 
@@ -384,8 +396,9 @@ class AuthenticationEvent(AppendOnlyModel):
         null=True,
         blank=True,
     )
-    # Empty for a refused reset token that belongs to no account: no email
-    # address was submitted, and nothing derived from the token is kept.
+    # Empty for a refused reset token that belongs to no account, and for a
+    # sign-in with Google that did not succeed: no email address was
+    # submitted, and nothing derived from the token or the code is kept.
     identifier_key = models.CharField(_("identifier key"), max_length=64)
     # Empty on a break-glass event, and the database requires it there: the
     # command at the server's terminal is not a request and has no address.
@@ -408,8 +421,9 @@ class AuthenticationEvent(AppendOnlyModel):
                 condition=models.Q(event_type__in=AuthenticationEventType.values),
                 name="accounts_authenticationevent_event_type_known",
             ),
-            # Only a failed sign-in, a reset request, a refused reset, and a
-            # refused recovery submission can be without a user.
+            # Only a failed sign-in, with a password or with Google, a reset
+            # request, a refused reset, and a refused recovery submission can
+            # be without a user.
             models.CheckConstraint(
                 condition=models.Q(user__isnull=False)
                 | models.Q(event_type__in=USERLESS_EVENT_TYPES),
@@ -730,6 +744,11 @@ class AccountEventType(models.TextChoices):
         "registration_message_sent",
         _("Verification message sent on registration"),
     )
+    # An account made by signing in with Google (ADR-0027).
+    ACCOUNT_REGISTERED_EXTERNALLY = (
+        "account_registered_externally",
+        _("Account registered with Google"),
+    )
 
 
 # What an Administrator does to an account. Only these name an actor.
@@ -824,6 +843,59 @@ class AccountEvent(AppendOnlyModel):
 
     def __str__(self) -> str:
         return self.event_type
+
+
+class ExternalProvider(models.TextChoices):
+    """Whose word an account can be signed in on (ADR-0027). There are no others."""
+
+    GOOGLE = "google", "Google"
+
+
+class ExternalIdentity(models.Model):
+    """The identity at an outside provider that signs in to an account (ADR-0027).
+
+    Made together with its account, and never added to one that exists. The
+    subject is the provider's own identifier for the person. It never changes
+    and is never reused, and it alone decides which account is signed in to:
+    never an email address. An account with one has no password, and holds no
+    role but Reader.
+
+    Nothing the provider issued is kept: no code, no token, no name.
+    """
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        related_name="external_identities",
+        verbose_name=_("user"),
+    )
+    provider = models.CharField(_("provider"), max_length=20, choices=ExternalProvider)
+    subject = models.CharField(_("subject"), max_length=255)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("external identity")
+        verbose_name_plural = _("external identities")
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(provider__in=ExternalProvider.values),
+                name="accounts_externalidentity_provider_known",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(subject=""), name="accounts_externalidentity_subject_given"
+            ),
+            # One account for a person at a provider...
+            models.UniqueConstraint(
+                fields=["provider", "subject"], name="accounts_externalidentity_one_account"
+            ),
+            # ...and one person at a provider for an account.
+            models.UniqueConstraint(
+                fields=["user", "provider"], name="accounts_externalidentity_one_per_provider"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.provider
 
 
 class AuditAction(models.TextChoices):

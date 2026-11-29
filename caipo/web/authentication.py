@@ -42,6 +42,22 @@ THROTTLED_MESSAGE = _("Too many sign-in attempts. Wait a while and try again.")
 CODE_REFUSED_MESSAGE = _("The code was not accepted. Try the next code, or sign in again.")
 CODE_THROTTLED_MESSAGE = _("Too many codes were refused. Wait a while and try again.")
 
+# How a sign-in with Google that did not succeed ended, as a word in this
+# page's address (ADR-0027). There is one message for every refusal, and it
+# does not say whether an address has an account.
+GOOGLE_RESULT_FIELD = "google"
+GOOGLE_REFUSED = "refused"
+GOOGLE_CANCELLED = "cancelled"
+GOOGLE_MESSAGES = {
+    GOOGLE_REFUSED: _(
+        "This Google account cannot be used here. If you have an account, sign in"
+        " with your email address and password."
+    ),
+    "unavailable": _("Google did not answer. Try again, or sign in with your email address."),
+    "throttled": THROTTLED_MESSAGE,
+    GOOGLE_CANCELLED: _("Signing in with Google was cancelled."),
+}
+
 
 def source(request: HttpRequest) -> str:
     """Return the address the request came from, for throttling and the record of a sign-in.
@@ -63,7 +79,7 @@ def source(request: HttpRequest) -> str:
         return peer
 
 
-def _safe_destination(request: HttpRequest, candidate: str) -> str:
+def safe_destination(request: HttpRequest, candidate: str) -> str:
     """Return the candidate if it is a path on this site, and the sign-in page otherwise."""
     if candidate and url_has_allowed_host_and_scheme(
         candidate, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -86,9 +102,7 @@ def sign_in(request: HttpRequest) -> HttpResponse:
     destination = request.POST.get(NEXT_FIELD) or request.GET.get(NEXT_FIELD) or ""
     # Only ever a path on this site, so it is safe to keep and to put back in
     # the page.
-    local_destination = (
-        destination if _safe_destination(request, destination) == destination else ""
-    )
+    local_destination = destination if safe_destination(request, destination) == destination else ""
     status = 200
     error = None
 
@@ -106,7 +120,7 @@ def sign_in(request: HttpRequest) -> HttpResponse:
                 # known before signing in is worth nothing afterwards.
                 sessions.end_pending_sign_in(request)
                 login(request, result.user)
-                return HttpResponseRedirect(_safe_destination(request, destination))
+                return HttpResponseRedirect(safe_destination(request, destination))
             if (
                 result.outcome == SignInOutcome.SECOND_FACTOR_REQUIRED
                 and result.challenge is not None
@@ -123,6 +137,9 @@ def sign_in(request: HttpRequest) -> HttpResponse:
                 error = REFUSED_MESSAGE
     else:
         form = SignInForm()
+        if settings.GOOGLE_SIGN_IN_OPEN:
+            # Only one of these fixed messages is shown, never the address's text.
+            error = GOOGLE_MESSAGES.get(request.GET.get(GOOGLE_RESULT_FIELD, ""))
 
     actor = sessions.authentication_context(request)
     can_manage_second_factor = instance.may(actor, Permission.MFA_MANAGE_OWN)
@@ -187,7 +204,7 @@ def verify_second_factor(request: HttpRequest) -> HttpResponse:
                 # the pending state does not carry the signed-in one.
                 login(request, result.context.user)
                 sessions.record_verified_second_factor(request, result.context)
-                return HttpResponseRedirect(_safe_destination(request, pending.destination))
+                return HttpResponseRedirect(safe_destination(request, pending.destination))
             if result.outcome == MfaOutcome.THROTTLED:
                 status, error = 429, CODE_THROTTLED_MESSAGE
             else:

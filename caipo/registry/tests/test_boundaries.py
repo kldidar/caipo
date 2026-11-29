@@ -39,6 +39,15 @@ SHORT_WORDS = {
     # The form of a document or a kind of policy (DATA_MODEL.md §7a).
     "law", "Law",
 }  # fmt: skip
+# Words looked at in the same way, but allowed in one module only, so that
+# they stay refused everywhere else.
+SHORT_WORDS_OF_A_MODULE = {
+    # Names in an ID token and in a signing key, fixed by their standards, and
+    # Google's name for the domain of an organisation (ADR-0027 point 10).
+    "caipo/accounts/google.py": {
+        "RSA", "alg", "aud", "azp", "exp", "hd", "iat", "iss", "kid", "kty", "sig", "sub", "use",
+    },
+}  # fmt: skip
 
 
 def _contracts() -> list[dict[str, Any]]:
@@ -208,14 +217,16 @@ def test_the_application_code_holds_no_literal_country_or_language_code() -> Non
     """
     found: dict[str, set[str]] = {}
     for path in _application_modules():
+        module = str(path.relative_to(REPOSITORY))
+        looked_at = SHORT_WORDS | SHORT_WORDS_OF_A_MODULE.get(module, set())
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if (
                 isinstance(node, ast.Constant)
                 and isinstance(node.value, str)
                 and re.fullmatch(r"[A-Za-z]{2,3}", node.value)
-                and node.value not in SHORT_WORDS
+                and node.value not in looked_at
             ):
-                found.setdefault(node.value, set()).add(str(path.relative_to(REPOSITORY)))
+                found.setdefault(node.value, set()).add(module)
 
     assert found == {}
 
