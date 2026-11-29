@@ -142,7 +142,9 @@ def test_the_events_are_shown_above_the_values_in_a_panel_of_their_own(
 
     assert page.index('id="events-title"') < page.index('id="chart-title"')
     (events_svg,) = _svgs(_panel(page))
-    (chart_svg,) = _svgs(page.split('id="chart-title"', 1)[1])
+    # To the end of the page's content: after it stands the drawn character of
+    # the shell, which is no part of the chart.
+    (chart_svg,) = _svgs(page.split('id="chart-title"', 1)[1].split("</main>", 1)[0])
     assert "chart__events" in events_svg
     assert "<rect" not in chart_svg
     assert "chart__events" not in chart_svg
