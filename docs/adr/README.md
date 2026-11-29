@@ -34,6 +34,7 @@ Nine ADRs were accepted by the project owner on 2026-10-02, ADR-0015 and ADR-001
 | [0024](0024-public-demonstration-instance.md) | A public demonstration instance on free hosting | Accepted | — (accepted on 2026-11-15; its checks before the link is given out are done when the instance is built; point 7, the client address, is superseded by [ADR-0026](0026-client-address-from-the-edge.md)) |
 | [0025](0025-demonstrator-assistants.md) | An evidence-bound assistant and a help assistant in the demonstrator | Accepted | — (accepted on 2026-11-15, with ADR-0006) |
 | [0026](0026-client-address-from-the-edge.md) | The public instance takes the client address from the edge's header | Accepted | — (accepted on 2026-11-25, after the measurement of Day 47; the measurement is made again before the link is given out) |
+| [0027](0027-sign-in-with-google-for-readers.md) | Registration and sign-in with Google, for Readers | Proposed | The owner's acceptance. It is for development only: the public instance needs an ADR of its own |
 
 ## Statuses
 
