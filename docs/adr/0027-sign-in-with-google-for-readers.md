@@ -1,9 +1,8 @@
 # ADR-0027: Registration and sign-in with Google, for Readers
 
-- Status: Proposed
-- Date: 2026-11-30
-
-**Nothing in this ADR is built while it is Proposed.** Only the project owner accepts it.
+- Status: Accepted
+- Date: 2026-11-30; accepted by the project owner on 2026-11-30
+- Changes parts of: ADR-0007, 0012, 0013, 0016 and 0021 (see "What it changes")
 
 ## Context
 
@@ -80,7 +79,7 @@ What CAIPO does today (read in the code):
 21. **Apple.** It needs the owner's agreement to the fee and an ADR of its own. There is no Apple button until then.
 22. **Linking Google to an existing account, and any role above Reader.** Each needs a new decision.
 
-## What it changes, once accepted
+## What it changes
 
 | ADR | Change |
 |---|---|
@@ -91,7 +90,7 @@ What CAIPO does today (read in the code):
 | 0016 | Point 4: an account with a Google identity cannot have its password reset. Its public answer does not change. |
 | 0021 | Its registration with an email address does not change. Beside it, Google's statement about the address takes the place of the verification message, and the account is active at once. Reader grants with no actor (point 5) and the registration limit (point 9) also cover these accounts. |
 
-When this ADR is accepted, the same pull request marks these points in the ADRs, without editing their decisions, and updates SECURITY.md, ARCHITECTURE.md and DATA_MODEL.md as it is built.
+The pull request that records the acceptance marks these points in the ADRs and does not edit their decisions. SECURITY.md, ARCHITECTURE.md and DATA_MODEL.md are updated with the code.
 
 ## How it will be enforced
 

@@ -23,7 +23,7 @@ It decides nothing about a lost second factor, account recovery, changing an ema
 
 ### Which accounts
 
-4. **Only an `ACTIVE` account can have its password reset.** The status of ADR-0015 decides, and nothing else is consulted.
+4. **Only an `ACTIVE` account can have its password reset.** The status of ADR-0015 decides, and nothing else is consulted. *(Narrowed by [ADR-0027](0027-sign-in-with-google-for-readers.md) on 2026-11-30: not an account with a Google identity.)*
 5. **An account that awaits verification or is disabled is treated as an address with no account.** No message is sent and no token is issued. An account that awaits verification gets its password by activation, and its message is sent again by an Administrator (ADR-0015). A disabled account can do nothing until an Administrator enables it.
 6. **The first Administrator is eligible although its address was never verified.** The bootstrap creates that account active at the server and nothing marks its address as verified (ADR-0015 point 6). Eligibility rests on the status, not on `email_verified_at`, so an active account whose `email_verified_at` is empty receives a reset message like any other active account. This is an explicit exception to the rule that a token-bearing message goes only to an address its holder has verified.
 7. **The exception gives no privilege.** A reset changes the password. The account's second factor, its approval, and the assurance its roles require are untouched, so an Administrator whose password was reset holds, on that password, only the permission to manage its own second factor, as before (ADR-0014). Whoever controls the mailbox gains a password and no more.
