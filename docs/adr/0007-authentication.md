@@ -45,7 +45,7 @@ Must not, under any configuration:
 4. **Multi-factor authentication with TOTP is required for Reviewer and Administrator accounts.** Such an account cannot use its privileges until TOTP is enrolled. Other accounts may enrol voluntarily.
 5. **The AI assistant requires an authenticated account** and is subject to per-account quotas and the usage policy. Quotas are tracked persistently in PostgreSQL, never only in a cache.
 6. **Rate limiting.** Public pages are throttled per client address. Login, source submission, uploads, and assistant questions are throttled per account.
-7. **Authentication mechanism.** Django's built-in authentication with server-side sessions and secure cookie settings. A custom user model from the first migration. Passwords hashed with Argon2. Audit events for authentication, role changes, and administrative actions.
+7. **Authentication mechanism.** Django's built-in authentication with server-side sessions and secure cookie settings. A custom user model from the first migration. Passwords hashed with Argon2. Audit events for authentication, role changes, and administrative actions. *(Extended by [ADR-0027](0027-sign-in-with-google-for-readers.md) on 2026-11-30: sign-in with Google, for Readers, in development only.)*
 8. **Administration is restricted.** The Django admin is available to Administrators only, on a non-default path, behind TOTP. Provenance and integrity-governed models are read-only in it; all writes to them go through services, and database-level protections apply to the web process's role. Admin write access is limited to operational data such as users and roles. The full list is in [SECURITY.md](../../SECURITY.md).
 9. **Redaction** is an Administrator-only service operation, not an admin-interface action.
 10. **Account deletion** anonymises the identity behind actor references through the redaction procedure; the records that name the actor remain.
@@ -61,7 +61,7 @@ Must not, under any configuration:
 
 - **Fully public read, authenticated write, with no separate workspace.** Simpler, but it puts every approved record and the assistant in front of anonymous traffic, with the highest cost, abuse, and copyright exposure.
 - **Fully authenticated application.** Lowest exposure, but it works against the purpose of making the research checkable by others.
-- **External identity provider from the start.** Useful if a host institution requires single sign-on. Otherwise an extra dependency for a small user base.
+- **External identity provider from the start.** Useful if a host institution requires single sign-on. Otherwise an extra dependency for a small user base. *(Revisited by [ADR-0027](0027-sign-in-with-google-for-readers.md) on 2026-11-30, for Google and the Reader role only.)*
 - **Token-based authentication for a separate frontend.** Not needed: the interface is server-rendered (ADR-0010).
 - **Public, anonymous assistant.** Exposes AI cost and abuse with no accountability.
 

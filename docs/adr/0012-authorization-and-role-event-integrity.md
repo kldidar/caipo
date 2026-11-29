@@ -21,7 +21,7 @@ Points 7, 13, and 14 were amended on the same day, when the bootstrap of the fir
 1. **Decisions are permission-based.** Code asks whether an account holds a permission. It never asks which role an account has. A view declares the permission it requires, for example `@requires(Permission.RESEARCH_REVIEW)`, and a service requires a permission in the same way. One policy maps roles to permissions, and views and services both use it, so the HTTP boundary and the service layer cannot disagree. A service checks for itself whatever the view has checked.
 2. **Roles have no implicit inheritance.** The four roles of ADR-0007 are independent. Each role's permissions are listed in full. Where the specification describes one role as another "plus" more, the larger role's list contains the smaller role's permissions explicitly.
 3. **Administrator does not receive research permissions.** The Administrator role is for administrative control. A person who needs both administrative and research capabilities holds both roles.
-4. **A user may hold several roles.** Their permissions are the union of what each role confers.
+4. **A user may hold several roles.** Their permissions are the union of what each role confers. *(Narrowed by [ADR-0027](0027-sign-in-with-google-for-readers.md) on 2026-11-30: an account with a Google identity holds no role but Reader.)*
 
 ### Role administration
 

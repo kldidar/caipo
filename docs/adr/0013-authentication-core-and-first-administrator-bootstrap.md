@@ -15,9 +15,9 @@ It decides nothing about multi-factor authentication, account creation, or deplo
 
 ### Signing in and out
 
-1. **Email address and password, through Django.** The email address is the identifier. Credentials are checked by Django's `authenticate` against Argon2 hashes. No external authentication library is used.
+1. **Email address and password, through Django.** The email address is the identifier. Credentials are checked by Django's `authenticate` against Argon2 hashes. No external authentication library is used. *(Extended by [ADR-0027](0027-sign-in-with-google-for-readers.md) on 2026-11-30: sign-in with Google, for Readers, with PyJWT to check its tokens.)*
 2. **Session-based.** A successful sign-in establishes a Django session held on the server in PostgreSQL. The cookie carries an identifier only. It is `Secure`, `HttpOnly`, and `SameSite=Lax`; it ends when the browser closes, and the session ends on the server 12 hours after sign-in. Development turns off `Secure`, because the development server speaks plain HTTP, and relaxes nothing else.
-3. **Sign-in is POST-only.** The page is fetched with GET; credentials are accepted only by POST. They never travel in a URL.
+3. **Sign-in is POST-only.** The page is fetched with GET; credentials are accepted only by POST. They never travel in a URL. *(One exception by [ADR-0027](0027-sign-in-with-google-for-readers.md) on 2026-11-30: Google returns a one-time code by GET.)*
 4. **Sign-out is POST-only.** A link or an image cannot sign anyone out. It ends the session on the server, takes no destination, and is harmless when nobody is signed in.
 5. **CSRF protection** applies to sign-in and to sign-out.
 6. **Session fixation protection.** The session key is replaced on sign-in, so a key known beforehand is worth nothing afterwards.
