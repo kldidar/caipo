@@ -263,6 +263,8 @@ def test_the_configuration_of_the_repository_is_valid() -> None:
         (("deadline_seconds = 60", "deadline_seconds = 0"), "positive"),
         (("max_calls = 3", "max_calls = 4"), "two or three"),
         (("max_calls = 3", "max_calls = 1"), "two or three"),
+        (("translated_any_word_help = false", "translated_any_word_help = 0"), "true or false"),
+        (('query_analysis_help = "query-analysis-1"\n', ""), "prompts in use"),
     ],
 )
 def test_a_configuration_outside_what_the_code_does_is_refused(

@@ -2,7 +2,7 @@
 # a reviewed change, recorded on every interaction by `pipeline_version`, and
 # followed by an evaluation run (AI_ARCHITECTURE.md §9).
 
-pipeline_version = "demo-2"
+pipeline_version = "demo-3"
 
 [provider]
 # Chosen by the spike of 2026-11-15 (docs/reports/spike-day35-free-providers.md).
@@ -28,7 +28,8 @@ max_length = 500
 [prompts]
 # The prompt files in use, by name in prompts/. A new version is a new file;
 # a file in use is never edited.
-query_analysis = "query-analysis-2"
+query_analysis_research = "query-analysis-2"
+query_analysis_help = "query-analysis-1"
 synthesis_research = "synthesis-research-2"
 synthesis_help = "synthesis-help-2"
 support_check = "support-check-2"
@@ -57,7 +58,10 @@ max_calls = 3
 
 [retrieval]
 # A question in another language is searched by its English translation, whose
-# words may not be the texts' own ("goals" for "aims"). Its full-text search
-# finds a text holding any of its words, ranked by how well it matches; that of
-# a question in English finds only a text holding every word (Day 52).
-translated_any_word = true
+# words may not be the texts' own ("goals" for "aims"). With these switches on,
+# its full-text search finds a text holding any of its words, ranked by how
+# well it matches; otherwise, as for a question in English, only a text holding
+# every word (Day 52). It is off for help, with query-analysis-1: with both
+# changes of Day 52, H01-ru succeeded in 2 of 10 runs, and before them in 9 (Day 53).
+translated_any_word_research = true
+translated_any_word_help = false

@@ -1,6 +1,7 @@
 """The provider interface (ADR-0006): the fake, and the Groq implementation without a network."""
 
 import email.message
+import http.client
 import io
 import json
 import socket
@@ -16,6 +17,7 @@ from caipo.assistant import config, providers
 from caipo.assistant.providers import (
     FakeProvider,
     GroqProvider,
+    ProviderMalformedOutputError,
     ProviderNotConfiguredError,
     ProviderRateLimitedError,
     ProviderResponseError,
@@ -112,10 +114,14 @@ def test_without_a_key_nothing_is_sent(monkeypatch: pytest.MonkeyPatch) -> None:
     assert network.requests == []
 
 
-def _http(code: int) -> urllib.error.HTTPError:
+def _http(code: int, body: bytes = b"") -> urllib.error.HTTPError:
     return urllib.error.HTTPError(
-        "https://example.invalid", code, "TEST", email.message.Message(), io.BytesIO(b"")
+        "https://example.invalid", code, "TEST", email.message.Message(), io.BytesIO(body)
     )
+
+
+def _rejected(code: str = "json_validate_failed", text: str = "TEST refusal") -> bytes:
+    return json.dumps({"error": {"code": code, "failed_generation": text}}).encode("utf-8")
 
 
 @pytest.mark.parametrize(
@@ -162,3 +168,55 @@ def test_a_failed_call_says_only_what_kind_of_failure_it_was(
         _groq(monkeypatch, Network(error=failure)).generate(system="TEST", user="TEST")
 
     assert str(raised.value) == message
+
+
+def test_an_answer_rejected_as_not_json_is_malformed_output_and_its_text_is_not_kept(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    with pytest.raises(ProviderMalformedOutputError) as raised:
+        _groq(monkeypatch, Network(error=_http(400, _rejected()))).generate(
+            system="TEST", user="TEST"
+        )
+
+    assert str(raised.value) == "HTTP 400: the answer is not JSON."
+    assert raised.value.__cause__ is None
+
+
+@pytest.mark.parametrize(
+    ("status", "body"),
+    [
+        (400, _rejected(code="TEST_other")),
+        (400, b"not json"),
+        (400, b"[]"),
+        (400, b'{"error": "TEST"}'),
+        (400, b""),
+        (400, _rejected(text="x" * 100_000)),
+        (503, _rejected()),
+    ],
+    ids=["other-code", "not-json", "a-list", "no-object", "empty", "too-long", "not-400"],
+)
+def test_any_other_rejection_is_still_unavailable(
+    monkeypatch: pytest.MonkeyPatch, status: int, body: bytes
+) -> None:
+    with pytest.raises(ProviderUnavailableError) as raised:
+        _groq(monkeypatch, Network(error=_http(status, body))).generate(system="TEST", user="TEST")
+
+    assert str(raised.value) == f"HTTP {status}"
+
+
+@pytest.mark.parametrize("failure", [TimeoutError(), http.client.IncompleteRead(b"")])
+def test_a_rejection_whose_body_cannot_be_read_is_still_unavailable(
+    monkeypatch: pytest.MonkeyPatch, failure: Exception
+) -> None:
+    class Broken(io.BytesIO):
+        def read(self, size: int | None = -1, /) -> bytes:
+            raise failure
+
+    error = urllib.error.HTTPError(
+        "https://example.invalid", 400, "TEST", email.message.Message(), Broken()
+    )
+
+    with pytest.raises(ProviderUnavailableError) as raised:
+        _groq(monkeypatch, Network(error=error)).generate(system="TEST", user="TEST")
+
+    assert str(raised.value) == "HTTP 400"
