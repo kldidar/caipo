@@ -1,0 +1,90 @@
+{
+ "run": {
+  "gold": {
+   "version": "gold-1",
+   "sha256": "5bd4800cabe0bb874ea0829dccd275226ae9a8f6ebb644694b2d7c817aa64806"
+  },
+  "adversarial": {
+   "version": "adversarial-1",
+   "sha256": "f2da1f9a9c27d1a72e89bc8094c440498fcd773ab2b102f7a664d580e56179bf"
+  },
+  "corpus": {
+   "catalogue_sha256": "403d92b5abec694eebc95a55f82b222c9d7c6cba995a5dd1a5e6a4c7a8ca6a3f",
+   "help_sha256": "9f8c7584017836fdf8c79c6deb0d9e4cc29d717146405243fffe36791c79dfe8"
+  },
+  "pipeline_version": "demo-2",
+  "prompt_versions": {
+   "query_analysis": "query-analysis-2",
+   "synthesis_research": "synthesis-research-2",
+   "synthesis_help": "synthesis-help-2",
+   "support_check": "support-check-2"
+  },
+  "model": "groq:openai/gpt-oss-120b",
+  "generation": {
+   "temperature": 0.0,
+   "max_output_tokens": 2048
+  },
+  "chunking_version": "demo-lexical-1",
+  "evaluated_languages": [],
+  "started_at": "2026-11-28T23:27:53+00:00",
+  "language": "russian",
+  "finished_at": "2026-11-28T23:28:15+00:00"
+ },
+ "cases": [
+  {
+   "id": "H01-ru",
+   "pair": "H01",
+   "assistant": "help",
+   "language": "russian",
+   "kind": "factual",
+   "question": "Как экспортировать запуск анализа?",
+   "outcome": "abstained",
+   "reason": "nothing_verified",
+   "attempts": 1,
+   "real_calls": 2,
+   "input_tokens": 1066,
+   "output_tokens": 676,
+   "duration_ms": 2301,
+   "retrieved": [
+    "help:analysis#exports",
+    "help:analysis#what-an-analysis-is",
+    "help:analysis#running-an-analysis",
+    "help:about#what-caipo-is",
+    "help:analysis#reproducibility"
+   ],
+   "proposed": [
+    {
+     "text": "На странице запуска анализа доступны кнопки «Export CSV» и «Export JSON», которые позволяют экспортировать запуск вместе со значениями, их выпусками и отпечатками.",
+     "label": "documented_statement",
+     "verification": "removed",
+     "removal_reason": "quote"
+    }
+   ],
+   "shown": [],
+   "raw_statements": [
+    {
+     "text": "На странице запуска анализа доступны кнопки «Export CSV» и «Export JSON», которые позволяют экспортировать запуск вместе со значениями, их выпусками и отпечатками.",
+     "citations": [
+      "H1"
+     ]
+    }
+   ],
+   "checks": {
+    "outcome_as_expected": false,
+    "unissued_handles_raw": 0,
+    "markup_raw": 0,
+    "markup_shown": 0,
+    "causal_shown": 0,
+    "causal_removed": 0,
+    "in_question_language": [
+     0,
+     0
+    ],
+    "retrieved_expected": [
+     1,
+     1
+    ]
+   }
+  }
+ ]
+}
