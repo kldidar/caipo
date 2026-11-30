@@ -1,0 +1,23 @@
+# Sign-in with Google (ADR-0027). The only addresses of Google that CAIPO uses,
+# as Google's own discovery document gave them on 2026-11-30. They are fixed
+# here: never read from the environment or from an answer of Google's.
+
+# Where the browser is sent. CAIPO itself calls only the other two.
+authorization_endpoint = "https://accounts.google.com/o/oauth2/v2/auth"
+token_endpoint = "https://oauth2.googleapis.com/token"
+keys_endpoint = "https://www.googleapis.com/oauth2/v3/certs"
+
+# What Google's ID tokens may name as their issuer.
+issuers = ["https://accounts.google.com", "accounts.google.com"]
+
+# For one call: how long it may take altogether, and how much is read.
+timeout_seconds = 10
+max_response_bytes = 65536
+
+# How long Google's published keys are kept in memory, and how long to wait
+# before they are asked for again because of a key that is not among them.
+keys_lifetime_seconds = 3600
+keys_refetch_seconds = 60
+
+# The most that this clock and Google's may differ.
+clock_leeway_seconds = 60

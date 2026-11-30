@@ -1,0 +1,8 @@
+{% load i18n %}{% if instance.google_sign_in_open %}<section class="auth__google" aria-label="{% translate 'Continue with Google' %}">
+  <form method="post" action="{% url 'google-start' %}">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="{{ next_field }}" value="{{ next }}">{% endif %}
+    <button type="submit" class="button--secondary">{% translate "Continue with Google" %}</button>
+  </form>
+  <p class="muted"><small>{% translate "This signs you in, or creates a Reader's account, with a Gmail or Google Workspace address that has no account here. Google learns that you are signing in to CAIPO. CAIPO keeps your email address and Google's identifier for your account. If you lose that Google account, this account cannot be recovered." %}</small></p>
+</section>{% endif %}

@@ -102,6 +102,8 @@ def test_only_the_health_and_sign_in_endpoints_are_public() -> None:
     # repository, and hold no record (ADR-0025 point 3); asking the help
     # assistant is not public. The page about CAIPO and the page of guarantees
     # are the repository's own account of the project, and hold no record.
+    # A sign-in with Google is begun, and Google's return taken, by someone who
+    # is not signed in. Both answer 404 while it is off (ADR-0027).
     assert public_routes == {
         "home",
         "health-live",
@@ -118,4 +120,6 @@ def test_only_the_health_and_sign_in_endpoints_are_public() -> None:
         "help-page",
         "about",
         "guarantees",
+        "google-start",
+        "google-callback",
     }

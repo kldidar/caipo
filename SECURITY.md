@@ -370,6 +370,28 @@ Decided in [ADR-0022](docs/adr/0022-contributed-articles.md). Registered account
 - An account that is never activated stays in the list until an Administrator disables it.
 - The script on the activation page is not exercised by the automated tests, which have no browser. The tests check what it must and must not contain, and that the page works by pasting.
 
+### Sign-in with Google as implemented
+
+Decided in [ADR-0027](docs/adr/0027-sign-in-with-google-for-readers.md). **It is on only in development**, and only once the owner has set a client. Production and the public instance set it off whatever the environment holds, and tests check that. While it is off, there is no button, its addresses answer 404, and the service refuses.
+
+- **No account is taken over.** A person is recognised by Google's `sub` alone. An account of any status that already has their address is neither signed in to, linked nor changed. Nobody can add a Google identity to an existing account.
+- **A Reader, with one way in.** An account made with Google has an unusable password. No other role can be granted to it: the role service refuses, under the lock that making such an account holds. If a role got there another way, the account could not be signed in to. A password reset sends nothing, a reset token is refused, and no second factor can be enrolled. If such an account had an active second factor, its code would still be asked for.
+- **Only addresses for which Google is authoritative** make an account: verified, and either Gmail or Google Workspace (`hd`). Where registration is closed, none does.
+- **The flow** uses an authorization code, PKCE (S256), `state` and `nonce`. It begins with a POST and a CSRF token. Both views are exempt from the CSRF middleware, so that they can answer 404 while sign-in with Google is off. The view that begins it makes the same check itself, and the return accepts only GET. Until Google returns, a signed, `HttpOnly`, `SameSite=Lax` cookie holds what the browser must bring back. It is limited to the return address and lasts ten minutes. It is signed and not encrypted: the browser's own user can read it. Nothing is stored on the server.
+- **A return that this browser did not begin** calls nobody, records nothing and counts towards no limit. Any site can send a browser to that address. If such returns counted, it could lock everyone behind the browser's network address out of sign-in.
+- **The ID token** must pass every check of ADR-0027 point 10: RS256 only, a key Google publishes, issuer, a single audience, `azp`, times, nonce and subject. PyJWT checks the signature and the standard claims. Only RSA signing keys are taken from Google's list, so no shared secret can stand in for one. Keys are kept for an hour. A key that is not held causes at most one new fetch a minute.
+- **Calls** are made only by `caipo.accounts.google`, to two fixed `https` addresses in `google.toml`. They follow no redirect and use no proxy, and they have limits on time and size. No database transaction is open meanwhile. Tests replace the one function that makes calls.
+- **Limits.** Refusals with Google and with a password count together for a source (20 in 15 minutes), and never against an account. No usable answer from Google is not a refusal: 10 of them from a source in 15 minutes stop its sign-ins with Google only. New accounts count towards the registration limit. Every count is made again under a lock after Google answers.
+- **One message for every refusal.** It does not say whether an address has an account.
+- **What is kept and logged.** CAIPO keeps the address and Google's identifier. No code, token, address or identifier is logged. A filter removes the query string of these addresses from the development server's request lines. The public instance's server, gunicorn, writes its own request lines without that filter. This must be settled before sign-in with Google could be turned on there.
+
+**Known limits:**
+- **Attempts sent together** can each make their call to Google before any of them is counted. What they store and decide stays within the limits.
+- **While an answer from Google is awaited,** the request holds a server thread, for at most about ten seconds for each call, or a little more if the last piece is slow. Finding Google's address (DNS) is not covered by that limit. Sign-ins that need new keys wait for each other.
+- **Account making is serialized:** it takes the lock that every account change takes. It is taken only for a valid token, an address that can be used and an unknown identifier.
+- **Timing and occupied addresses.** The time an answer takes can differ with whether the address has an account. Someone who controls the Google account can learn this about their own address.
+- **Nothing recovers an account** whose Google account is lost, and there is no deletion yet.
+
 ### Multi-factor authentication as implemented
 
 TOTP as a second factor, and an explicit record of how strongly each sign-in was proved. The decisions are in [ADR-0014](docs/adr/0014-totp-mfa-and-authentication-assurance.md). **This is not a statement that multi-factor authentication is complete for a production deployment**: how the encryption key is stored, supplied, backed up, and rotated belongs to ADR-0008, which is Proposed.

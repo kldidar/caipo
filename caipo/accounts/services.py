@@ -45,7 +45,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.debug import sensitive_variables
 
-from caipo.accounts import selectors, totp
+from caipo.accounts import google, selectors, totp
 from caipo.accounts.authentication import AuthenticationContext
 from caipo.accounts.authorization import (
     Assurance,
@@ -68,6 +68,8 @@ from caipo.accounts.models import (
     AuthenticationEvent,
     AuthenticationEventType,
     BreakGlassAction,
+    ExternalIdentity,
+    ExternalProvider,
     MfaChallenge,
     MfaRecoveryRequest,
     PasswordReset,
@@ -109,10 +111,16 @@ REGISTRATION_ROLE_REASON = (
     "Reader role, taken by registering on the site (ADR-0021). No acting user exists"
     " for this event."
 )
+# The reason recorded on the Reader role of an account made with Google (ADR-0027).
+GOOGLE_ROLE_REASON = (
+    "Reader role, taken by registering with Google (ADR-0027). No acting user exists"
+    " for this event."
+)
 # What the throttling of registrations from one source counts.
 _REGISTRATION_EVENT_TYPES = (
     AccountEventType.ACCOUNT_REGISTERED,
     AccountEventType.REGISTRATION_REPEATED,
+    AccountEventType.ACCOUNT_REGISTERED_EXTERNALLY,
 )
 # The verification messages that count against the limit on sending them again.
 _VERIFICATION_MESSAGE_EVENT_TYPES = (
@@ -367,6 +375,27 @@ class MfaResult:
     provisioning: Provisioning | None = field(default=None, repr=False)
 
 
+class GoogleSignInOutcome(StrEnum):
+    SIGNED_IN = "signed_in"
+    # Accepted, and a second-factor code is now awaited. Nobody is signed in.
+    SECOND_FACTOR_REQUIRED = "second_factor_required"
+    # A refused code or token, an address that cannot be used, an address that
+    # has an account, and a disabled account are one outcome on purpose.
+    REFUSED = "refused"
+    THROTTLED = "throttled"
+    # Google gave no usable answer.
+    UNAVAILABLE = "unavailable"
+
+
+@dataclass(frozen=True)
+class GoogleSignInResult:
+    outcome: GoogleSignInOutcome
+    # Set only when SIGNED_IN.
+    user: User | None = None
+    # Set only when SECOND_FACTOR_REQUIRED.
+    challenge: str | None = field(default=None, repr=False)
+
+
 @dataclass(frozen=True)
 class FirstAdministratorEnrollment:
     """The second factor issued for a first Administrator that does not exist yet.
@@ -433,15 +462,8 @@ def sign_in(*, email: str, password: str, source: str) -> SignInResult:
             logger.warning("Sign-in refused", extra={"event": "authentication.refused"})
             return SignInResult(SignInOutcome.REFUSED)
 
-        if TotpDevice.objects.filter(user=user, state=TotpDeviceState.ACTIVE).exists():
-            challenge = secrets.token_urlsafe(32)
-            MfaChallenge.objects.update_or_create(
-                user=user,
-                defaults={"token_key": _key("challenge", challenge), "created_at": timezone.now()},
-            )
-            _record(AuthenticationEventType.MFA_CHALLENGE_ISSUED, user, identifier_key, source_key)
-        else:
-            challenge = None
+        challenge = _second_factor_challenge(user, identifier_key, source_key)
+        if challenge is None:
             _record(AuthenticationEventType.LOGIN_SUCCESS, user, identifier_key, source_key)
 
     if challenge is not None:
@@ -452,6 +474,143 @@ def sign_in(*, email: str, password: str, source: str) -> SignInResult:
         return SignInResult(SignInOutcome.SECOND_FACTOR_REQUIRED, challenge=challenge)
     logger.info("Signed in", extra={"event": "authentication.signed_in", "user_id": user.pk})
     return SignInResult(SignInOutcome.SIGNED_IN, user)
+
+
+@sensitive_variables("state", "nonce", "verifier")
+def google_authorization_url(*, redirect_uri: str, state: str, nonce: str, verifier: str) -> str:
+    """Return where a browser is sent to begin a sign-in with Google (ADR-0027).
+
+    Makes no call and stores nothing. The caller keeps `state`, `nonce`, and
+    `verifier` for that browser alone, to check its return with. Raises
+    PermissionDenied where sign-in with Google is off.
+    """
+    if not settings.GOOGLE_SIGN_IN_OPEN:
+        raise PermissionDenied("Sign-in with Google is off.")
+    return google.authorization_url(
+        redirect_uri=redirect_uri, state=state, nonce=nonce, verifier=verifier
+    )
+
+
+@sensitive_variables("code", "verifier", "nonce", "identity")
+def sign_in_with_google(
+    *, code: str, verifier: str, nonce: str, redirect_uri: str, source: str
+) -> GoogleSignInResult:
+    """Sign in, or register and sign in, the person a code from Google stands for (ADR-0027).
+
+    Precondition, which only the caller can check: the browser that brings the
+    code is the one that this sign-in was begun in. `verifier`, `nonce`, and
+    `redirect_uri` are those it was begun with, and `source` is the network
+    address of the request, as for `sign_in`.
+
+    Must not be called inside a database transaction: it calls Google.
+
+    The person is recognised by Google's identifier alone. If it belongs to an
+    account, that account is signed in to, provided it is active and holds no
+    role but Reader; its email address is neither compared nor changed. If it
+    belongs to none, an account is made, provided that registration is open,
+    that Google is authoritative for the address, and that no account of any
+    status has that address. **An account that exists is never linked,
+    changed, or signed in to because of its address.**
+
+    Side effects of making an account, in one transaction: it is ACTIVE, with
+    its address verified and no usable password; one RoleEvent with no actor
+    grants it the Reader role; its ExternalIdentity is stored; and
+    `account_registered_externally` is recorded. Every sign-in records
+    `external_login_success`, a refusal `external_login_failure`, and no
+    usable answer from Google `external_login_unavailable`. The last two name
+    no account. If the account has an active second factor, its code is still
+    required, as after a password. No session is created.
+
+    Never raises for a code or a person. Returns THROTTLED, before calling
+    Google and without recording, when too many recent sign-ins from this
+    source were refused, with a password or with Google, or too many got no
+    answer from Google. Returns THROTTLED without making an account when the
+    source reached the limit on registrations. A throttled attempt is logged.
+    Raises PermissionDenied where sign-in with Google is off.
+    """
+    if not settings.GOOGLE_SIGN_IN_OPEN:
+        raise PermissionDenied("Sign-in with Google is off.")
+    source_key = _key("source", source)
+    with transaction.atomic():
+        _lock_attempts(_SOURCE_LOCK, source_key)
+        if _google_throttled(source_key):
+            return GoogleSignInResult(GoogleSignInOutcome.THROTTLED)
+
+    # Outside any transaction: none stays open while Google answers. Attempts
+    # sent together can therefore each make their call. What is recorded and
+    # decided below is counted again, one attempt at a time.
+    try:
+        identity = google.exchange(
+            code=code, verifier=verifier, nonce=nonce, redirect_uri=redirect_uri
+        )
+    except google.GoogleUnavailableError as error:
+        # The text of both errors is a fixed reason, never something of Google's.
+        logger.warning(
+            "Google gave no usable answer",
+            extra={"event": "authentication.google_unavailable", "reason": str(error)},
+        )
+        return _google_not_accepted(
+            AuthenticationEventType.EXTERNAL_LOGIN_UNAVAILABLE,
+            GoogleSignInOutcome.UNAVAILABLE,
+            source_key,
+        )
+    except google.GoogleRefusedError as error:
+        logger.warning(
+            "Google's answer refused",
+            extra={"event": "authentication.google_answer_refused", "reason": str(error)},
+        )
+        return _google_refused(source_key)
+
+    known = _google_account_id(identity.subject) is not None
+    address = User.objects.normalize_email(identity.email)
+    if not known and not (
+        settings.REGISTRATION_OPEN
+        and identity.email_is_authoritative
+        and _can_be_an_address(address)
+    ):
+        # Refused before the lock that making an account needs, so that such
+        # attempts hold up nobody's account changes.
+        return _google_refused(source_key)
+
+    with transaction.atomic():
+        if not known:
+            # Before the source's lock, as everywhere. It makes the count of
+            # registrations exact, and lets only one of two returns of the
+            # same person make the account.
+            _serialize_account_changes()
+        _lock_attempts(_SOURCE_LOCK, source_key)
+        if _google_throttled(source_key):
+            return GoogleSignInResult(GoogleSignInOutcome.THROTTLED)
+        user_id = _google_account_id(identity.subject)
+        if user_id is not None:
+            user = _google_account_to_sign_in(user_id)
+        elif known or User.objects.filter(email=address).exists():
+            user = None
+        elif _registrations_throttled(source_key):
+            return GoogleSignInResult(GoogleSignInOutcome.THROTTLED)
+        else:
+            user = _register_with_google(address, identity.subject, source_key)
+        if user is not None:
+            identifier_key = _key("identifier", user.email)
+            challenge = _second_factor_challenge(user, identifier_key, source_key)
+            if challenge is None:
+                _record(
+                    AuthenticationEventType.EXTERNAL_LOGIN_SUCCESS, user, identifier_key, source_key
+                )
+
+    if user is None:
+        return _google_refused(source_key)
+    if challenge is not None:
+        logger.info(
+            "Google sign-in accepted, second factor required",
+            extra={"event": "authentication.second_factor_required", "user_id": user.pk},
+        )
+        return GoogleSignInResult(GoogleSignInOutcome.SECOND_FACTOR_REQUIRED, challenge=challenge)
+    logger.info(
+        "Signed in with Google",
+        extra={"event": "authentication.google_signed_in", "user_id": user.pk},
+    )
+    return GoogleSignInResult(GoogleSignInOutcome.SIGNED_IN, user)
 
 
 @sensitive_variables("challenge", "code", "secret")
@@ -754,6 +913,17 @@ def _refuse_shared_account(actor: AuthenticationContext) -> None:
         raise PermissionDenied("The shared demonstration account cannot change its second factor.")
 
 
+def _refuse_external_account(actor: AuthenticationContext) -> None:
+    """Stop an account made with Google from enrolling a second factor (ADR-0027 point 2).
+
+    It has no password to give again, so no enrolment could be its owner's.
+    Anything that is not a context is left to the permission check that follows.
+    """
+    user = getattr(actor, "user", None)
+    if isinstance(user, User) and selectors.has_external_identity(user):
+        raise PermissionDenied("An account made with Google has no second factor.")
+
+
 @sensitive_variables("password", "secret")
 def start_mfa_enrollment(*, actor: AuthenticationContext, password: str, source: str) -> MfaResult:
     """Issue a new TOTP secret to the acting account, as a pending enrolment.
@@ -779,9 +949,11 @@ def start_mfa_enrollment(*, actor: AuthenticationContext, password: str, source:
     `password_confirmation_failed`; THROTTLED when password attempts for the
     account or from the source are throttled; and UNAVAILABLE if the account
     already has an active second factor: that one is replaced only with
-    `replace_mfa_device`.
+    `replace_mfa_device`. Raises PermissionDenied for an account made with
+    Google, which has no password (ADR-0027).
     """
     _refuse_shared_account(actor)
+    _refuse_external_account(actor)
     with transaction.atomic():
         refusal = _confirm_password(actor, password, source)
         if refusal is not None:
@@ -1307,7 +1479,8 @@ def grant_role(*, actor: AuthenticationContext, user: User, role: Role, reason: 
 
     Raises PermissionDenied if the actor may not manage roles or is the user,
     ValueError if the role is not one of the four roles or the reason is
-    blank, and RoleChangeError if the user already holds the role.
+    blank, and RoleChangeError if the user already holds the role, or if the
+    role is not Reader and the account was made with Google (ADR-0027).
     """
     return _change_role(actor, user, role, reason, RoleEventType.GRANTED)
 
@@ -1523,15 +1696,9 @@ def register_account(*, email: str, source: str, activation_url: Callable[[str],
         # One registration at a time, like every account change. The lock
         # also makes the count below exact.
         _serialize_account_changes()
-        since = timezone.now() - settings.ACCOUNT_REGISTRATION_WINDOW
-        registrations = AccountEvent.objects.filter(
-            event_type__in=_REGISTRATION_EVENT_TYPES, source_key=source_key, created_at__gte=since
-        ).count()
-        if registrations >= settings.ACCOUNT_REGISTRATION_SOURCE_LIMIT:
-            logger.warning(
-                "Registration throttled", extra={"event": "accounts.registration_throttled"}
-            )
+        if _registrations_throttled(source_key):
             return
+        since = timezone.now() - settings.ACCOUNT_REGISTRATION_WINDOW
 
         # Locked, as disabling locks it: the status decides.
         known = User.objects.select_for_update().filter(email=address).first()
@@ -1669,8 +1836,9 @@ def request_password_reset(*, email: str, source: str, reset_url: Callable[[str]
     and is stored as a keyed hash with the time it lapses,
     PASSWORD_RESET_LIFETIME from now. Then, outside that transaction, the
     message is handed to the email boundary. An address with no account, an
-    account that awaits verification, and a disabled account get no token and
-    no message.
+    account that awaits verification, a disabled account, and one made with
+    Google, which can have no password (ADR-0027), get no token and no
+    message.
 
     A request is throttled once PASSWORD_RESET_REQUEST_EMAIL_LIMIT requests
     were made for the email address within PASSWORD_RESET_REQUEST_EMAIL_WINDOW
@@ -1712,7 +1880,11 @@ def request_password_reset(*, email: str, source: str, reset_url: Callable[[str]
         # of the same account must not run alongside.
         known = User.objects.select_for_update().filter(email=identifier).first()
         _record(AuthenticationEventType.PASSWORD_RESET_REQUESTED, known, identifier_key, source_key)
-        if known is not None and known.status == AccountStatus.ACTIVE:
+        if (
+            known is not None
+            and known.status == AccountStatus.ACTIVE
+            and not selectors.has_external_identity(known)
+        ):
             eligible = known
             token = _issue_password_reset(known)
 
@@ -1776,6 +1948,7 @@ def reset_password(*, token: str, password: str, source: str) -> PasswordResetRe
             user is None
             or reset is None
             or user.status != AccountStatus.ACTIVE
+            or selectors.has_external_identity(user)
             or timezone.now() >= reset.expires_at
         ):
             _record(
@@ -1948,6 +2121,15 @@ def _change_role(
         holds_role = role in selectors.roles_of(user)
         if event_type == RoleEventType.GRANTED and holds_role:
             raise RoleChangeError("The user already holds this role.")
+        # Under the lock that making such an account holds. Otherwise a role
+        # that acts in the evidence base, or over accounts, could be used
+        # without its password and second factor.
+        if (
+            event_type == RoleEventType.GRANTED
+            and role != Role.READER
+            and selectors.has_external_identity(user)
+        ):
+            raise RoleChangeError("An account made with Google can only be a Reader.")
         if event_type == RoleEventType.REVOKED and not holds_role:
             raise RoleChangeError("The user does not hold this role.")
         if event_type == RoleEventType.REVOKED and role == Role.ADMINISTRATOR:
@@ -3186,6 +3368,151 @@ def _accept_code(user: User, code: str, state: TotpDeviceState) -> TotpDevice | 
     return device
 
 
+def _second_factor_challenge(user: User, identifier_key: str, source_key: str) -> str | None:
+    """Issue a challenge if the account has an active second factor, or return None.
+
+    The account's pending challenge is replaced by this one, and
+    `mfa_challenge_issued` is recorded. Must be called inside a transaction.
+    """
+    if not TotpDevice.objects.filter(user=user, state=TotpDeviceState.ACTIVE).exists():
+        return None
+    challenge = secrets.token_urlsafe(32)
+    MfaChallenge.objects.update_or_create(
+        user=user,
+        defaults={"token_key": _key("challenge", challenge), "created_at": timezone.now()},
+    )
+    _record(AuthenticationEventType.MFA_CHALLENGE_ISSUED, user, identifier_key, source_key)
+    return challenge
+
+
+def _registrations_throttled(source_key: str) -> bool:
+    """Whether a source reached the limit on registrations, which is then logged.
+
+    Registrations with an email address and with Google count together. Exact
+    only while the lock on account changes is held.
+    """
+    registrations = AccountEvent.objects.filter(
+        event_type__in=_REGISTRATION_EVENT_TYPES,
+        source_key=source_key,
+        created_at__gte=timezone.now() - settings.ACCOUNT_REGISTRATION_WINDOW,
+    ).count()
+    if registrations < settings.ACCOUNT_REGISTRATION_SOURCE_LIMIT:
+        return False
+    logger.warning("Registration throttled", extra={"event": "accounts.registration_throttled"})
+    return True
+
+
+def _google_throttled(source_key: str) -> bool:
+    """Whether sign-in with Google is refused to a source now, which is then logged."""
+    if _source_failures(source_key) >= settings.LOGIN_THROTTLE_SOURCE_FAILURES:
+        scope = "source"
+    elif (
+        AuthenticationEvent.objects.filter(
+            event_type=AuthenticationEventType.EXTERNAL_LOGIN_UNAVAILABLE,
+            source_key=source_key,
+            created_at__gte=timezone.now() - settings.LOGIN_THROTTLE_WINDOW,
+        ).count()
+        >= settings.GOOGLE_UNAVAILABLE_SOURCE_LIMIT
+    ):
+        scope = "google_unavailable"
+    else:
+        return False
+    logger.warning(
+        "Sign-in with Google throttled",
+        extra={"event": "authentication.google_throttled", "scope": scope},
+    )
+    return True
+
+
+def _google_not_accepted(
+    event_type: AuthenticationEventType, outcome: GoogleSignInOutcome, source_key: str
+) -> GoogleSignInResult:
+    """Record a sign-in with Google that did not succeed, unless its source is throttled.
+
+    Counted again under the source's lock, so that attempts sent together
+    cannot store more than the limit allows.
+    """
+    with transaction.atomic():
+        _lock_attempts(_SOURCE_LOCK, source_key)
+        if _google_throttled(source_key):
+            return GoogleSignInResult(GoogleSignInOutcome.THROTTLED)
+        _record(event_type, None, "", source_key)
+    return GoogleSignInResult(outcome)
+
+
+def _google_refused(source_key: str) -> GoogleSignInResult:
+    """Refuse a sign-in with Google. The line logged here is the same for every reason."""
+    logger.warning("Sign-in with Google refused", extra={"event": "authentication.google_refused"})
+    return _google_not_accepted(
+        AuthenticationEventType.EXTERNAL_LOGIN_FAILURE, GoogleSignInOutcome.REFUSED, source_key
+    )
+
+
+@sensitive_variables("subject")
+def _google_account_id(subject: str) -> int | None:
+    """Return the number of the account that this identifier of Google's belongs to, if any."""
+    return (
+        ExternalIdentity.objects.filter(provider=ExternalProvider.GOOGLE, subject=subject)
+        .values_list("user_id", flat=True)
+        .first()
+    )
+
+
+def _google_account_to_sign_in(user_id: int) -> User | None:
+    """Return the account, locked as disabling locks it, or None if it cannot be signed in to."""
+    user = User.objects.select_for_update().get(pk=user_id)
+    # The role service grants such an account nothing but Reader. Checked all
+    # the same, so that no other role is ever used on Google's word alone.
+    if user.status != AccountStatus.ACTIVE or selectors.roles_of(user) - {Role.READER}:
+        return None
+    return user
+
+
+def _can_be_an_address(address: str) -> bool:
+    """Whether an address from Google can be an account's, whether or not one has it."""
+    if not address or len(address) > 254 or is_shared_address(address):
+        return False
+    try:
+        validate_email(address)
+    except ValidationError:
+        return False
+    return True
+
+
+@sensitive_variables("subject")
+def _register_with_google(address: str, subject: str, source_key: str) -> User:
+    """Make an account that is signed in to with Google, and with nothing else.
+
+    Must be called while the lock on account changes is held, and once it is
+    known that neither the address nor the identifier has an account.
+    """
+    now = timezone.now()
+    user = User(
+        email=address,
+        status=AccountStatus.ACTIVE,
+        # Google is authoritative for the address, and its word takes the
+        # place of the verification message.
+        email_verified_at=now,
+        activated_at=now,
+    )
+    user.set_unusable_password()
+    user.save()
+    RoleEvent.objects.create(
+        user=user,
+        role=Role.READER,
+        event_type=RoleEventType.GRANTED,
+        actor=None,
+        reason=GOOGLE_ROLE_REASON,
+    )
+    ExternalIdentity.objects.create(user=user, provider=ExternalProvider.GOOGLE, subject=subject)
+    _record_account(AccountEventType.ACCOUNT_REGISTERED_EXTERNALLY, user, source_key)
+    logger.info(
+        "Account registered with Google",
+        extra={"event": "accounts.registered_with_google", "user_id": user.pk},
+    )
+    return user
+
+
 def _account_failures(
     failures: QuerySet[AuthenticationEvent], identifier_key: str, window_start: datetime
 ) -> int:
@@ -3213,8 +3540,9 @@ def _throttled_by(identifier_key: str, source_key: str, *, by_account: bool = Tr
     """Return which limit refuses a new attempt now, "account" or "source", or None.
 
     A wrong password counts the same whether it was given at sign-in or when a
-    signed-in account was asked for it again. With `by_account` false, only
-    the source is counted.
+    signed-in account was asked for it again. For the source, a refused
+    sign-in with Google counts too: it names no address, so it never counts
+    for an account. With `by_account` false, only the source is counted.
     """
     window_start = timezone.now() - settings.LOGIN_THROTTLE_WINDOW
     failures = AuthenticationEvent.objects.filter(
@@ -3230,10 +3558,22 @@ def _throttled_by(identifier_key: str, source_key: str, *, by_account: bool = Tr
     ):
         return "account"
 
-    source_failures = failures.filter(source_key=source_key, created_at__gte=window_start).count()
-    if source_failures >= settings.LOGIN_THROTTLE_SOURCE_FAILURES:
+    if _source_failures(source_key) >= settings.LOGIN_THROTTLE_SOURCE_FAILURES:
         return "source"
     return None
+
+
+def _source_failures(source_key: str) -> int:
+    """Count a source's refused sign-ins since the window opened, whichever way they were made."""
+    return AuthenticationEvent.objects.filter(
+        event_type__in=[
+            AuthenticationEventType.LOGIN_FAILURE,
+            AuthenticationEventType.PASSWORD_CONFIRMATION_FAILED,
+            AuthenticationEventType.EXTERNAL_LOGIN_FAILURE,
+        ],
+        source_key=source_key,
+        created_at__gte=timezone.now() - settings.LOGIN_THROTTLE_WINDOW,
+    ).count()
 
 
 def _record(

@@ -51,6 +51,8 @@ STORAGES = {
 
 REGISTRATION_OPEN = False
 PASSWORD_RESET_OPEN = False
+# It would store visitors' addresses, which ADR-0024 does not allow (ADR-0027).
+GOOGLE_SIGN_IN_OPEN = False
 
 # The demonstration Reader of seed_demo is shared: its password is chosen by
 # the owner, entered in Render's settings, and shown on the sign-in page.

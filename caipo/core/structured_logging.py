@@ -87,3 +87,25 @@ class ExpectedRefusalFilter(logging.Filter):
             record.exc_info = None
             record.exc_text = None
         return True
+
+
+class QueryStringFilter(logging.Filter):
+    """Remove the query string from a logged request line, for the addresses under one path.
+
+    Django's development server logs the whole request line. Most addresses
+    of this site carry nothing secret in their query string, and those under
+    `path` can carry a one-time code (ADR-0027).
+    """
+
+    def __init__(self, path: str) -> None:
+        super().__init__()
+        self._query = re.compile(rf"({re.escape(path)}[^\s?]*)\?\S*")
+
+    def _cleaned(self, value: object) -> object:
+        return self._query.sub(rf"\1?{REDACTED}", value) if isinstance(value, str) else value
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        record.msg = self._cleaned(record.msg)
+        if isinstance(record.args, tuple):
+            record.args = tuple(self._cleaned(value) for value in record.args)
+        return True

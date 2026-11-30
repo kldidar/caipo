@@ -4,8 +4,11 @@ import sys
 from datetime import datetime, timedelta
 from typing import Any
 
+import pytest
+from django.conf import settings
+
 from caipo.core.correlation import correlation_scope
-from caipo.core.structured_logging import REDACTED, JsonFormatter
+from caipo.core.structured_logging import REDACTED, JsonFormatter, QueryStringFilter
 
 TEST_CREDENTIAL = "TEST-credential-value"
 
@@ -94,3 +97,29 @@ def test_non_ascii_text_is_kept_readable() -> None:
     )
 
     assert "TEST сообщение ýazgy" in line
+
+
+@pytest.mark.parametrize(
+    ("line", "logged"),
+    [
+        (
+            "GET /login/google/callback/?code=TEST&state=TEST HTTP/1.1",
+            "GET /login/google/callback/?[redacted] HTTP/1.1",
+        ),
+        ("GET /login/google/?TEST HTTP/1.1", "GET /login/google/?[redacted] HTTP/1.1"),
+        ("GET /login/google/callback/ HTTP/1.1", "GET /login/google/callback/ HTTP/1.1"),
+        ("GET /policies/?corpus=core HTTP/1.1", "GET /policies/?corpus=core HTTP/1.1"),
+    ],
+)
+def test_the_code_that_google_returns_is_not_in_the_request_line(line: str, logged: str) -> None:
+    # What Django's development server logs, through the filter in the settings.
+    configuration: dict[str, Any] = settings.LOGGING
+    configured = dict(configuration["filters"]["google_return"])
+    assert configured.pop("()") == "caipo.core.structured_logging.QueryStringFilter"
+    assert "google_return" in configuration["loggers"]["django.server"]["filters"]
+    record = logging.makeLogRecord(
+        {"name": "django.server", "msg": '"%s" %s %s', "args": (line, "302", "0")}
+    )
+
+    assert QueryStringFilter(**configured).filter(record) is True
+    assert record.getMessage() == f'"{logged}" 302 0'

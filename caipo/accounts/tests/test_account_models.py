@@ -215,6 +215,7 @@ def test_the_event_types_are_exactly_these() -> None:
         "account_registered",
         "registration_repeated",
         "registration_message_sent",
+        "account_registered_externally",
     ]
     limit = AccountEvent._meta.get_field("event_type").max_length
     assert limit is not None
