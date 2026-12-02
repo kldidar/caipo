@@ -448,7 +448,11 @@ def _raw_statements(stages: Iterable[assistant_selectors.StageEntry]) -> list[di
     except MalformedOutputError:
         return [{"text": raw, "citations": [], "malformed": True}]
     return [
-        {"text": statement.text, "citations": list(statement.citations)}
+        {
+            "text": statement.text,
+            "citations": list(statement.citations),
+            "quotes": [{"handle": quote.handle, "text": quote.text} for quote in statement.quotes],
+        }
         for statement in synthesis.statements
     ]
 
