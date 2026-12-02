@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Privacy" %}{% endblock %}
+{% block main_class %}page page--medium{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>{% translate "Privacy" %}</h1>
+    <p class="lede">{% translate "What this site keeps about the people who use it, for how long, and where it goes." %}</p>
+  </header>
+
+  <p class="notice notice--warning"><span>{% blocktranslate %}An AI assistant drafted this page from the decisions recorded in the project's <a href="{{ repository }}">repository</a>. It is not legal advice.{% endblocktranslate %}</span></p>
+
+  <section class="section" aria-labelledby="privacy-site">
+    <h2 id="privacy-site">{% translate "This site" %}</h2>
+    <p>{% translate "This site is a demonstration of CAIPO, a research platform built for one study. Its records are synthetic or reference data." %}{% if instance.demonstration %} {% translate "It runs on Render's servers and keeps its database on Neon, both in Frankfurt. The server keeps standard request logs." %}{% endif %}</p>
+    <p>{% translate "Its pages load nothing from other sites: the fonts, the scripts and the photograph are served by this site. There is no analytics and no advertising." %}</p>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-accounts">
+    <h2 id="privacy-accounts">{% translate "Accounts and sign-in" %}</h2>
+    <ul>
+      <li>{% translate "An account holds its email address. A password is kept only as a one-way hash." %}</li>
+      {% if instance.registration_open %}<li>{% translate "Registering asks for an email address and nothing else. CAIPO keeps it, and a record of when the account was registered and used." %}</li>{% endif %}
+      {% if instance.google_sign_in_open %}<li>{% translate "Signing in with Google tells Google that you are signing in to CAIPO. CAIPO keeps your email address and Google's identifier for your account." %}</li>{% endif %}
+      {% if instance.demonstration %}<li>{% translate "Registration is closed here. Visitors sign in with the shared demonstration account, which cannot change anything about itself." %}</li>{% endif %}
+      <li>{% translate "Each sign-in, refused sign-in and sign-out is recorded with its time, the account when the address belongs to one, and keyed hashes of the email address and of the network address, never the addresses themselves. Refused attempts are counted by those hashes." %}</li>
+      <li>{% translate "No period has been set yet for how long sign-in records are kept, and an account cannot yet be deleted from the site." %}</li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-questions">
+    <h2 id="privacy-questions">{% translate "Questions to the assistants" %}</h2>
+    <p>{% translate "A question is sent to the model provider named next to the question box, under that provider's terms for its free tier, and stored here with the answer. Do not include personal information." %}</p>
+    <p>{% if instance.demonstration %}{% translate "On this demonstration, questions and answers are kept until the site is taken down, by 30 June 2027 at the latest." %}{% else %}{% translate "No period has been set yet for how long questions and answers are kept here." %}{% endif %}</p>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-cookies">
+    <h2 id="privacy-cookies">{% translate "Cookies" %}</h2>
+    <p>{% translate "This site sets only these cookies, and none from other sites." %}</p>
+    <ul>
+      <li>{% blocktranslate %}<code>sessionid</code>: who is signed in. The session itself is kept on the server. It ends when the browser is closed, or after {{ session_hours }} hours.{% endblocktranslate %}</li>
+      <li>{% translate "<code>csrftoken</code>: protects the forms from being sent by another site." %}</li>
+      {% if instance.google_sign_in_open %}<li>{% translate "<code>caipo_google</code>: set while a sign-in with Google is under way, for 10 minutes at most, and removed when Google returns." %}</li>{% endif %}
+      <li>{% blocktranslate %}<code>{{ last_method_cookie }}</code>: the word <code>email</code> or <code>google</code>, for the way in this browser last used, so that the sign-in page can mark it. It names no account and is kept for {{ last_method_days }} days.{% endblocktranslate %}</li>
+    </ul>
+  </section>
+
+  <p class="muted"><small>{% translate "Last changed on 2 December 2026. Earlier versions are in the repository's history." %}</small></p>
+{% endblock %}

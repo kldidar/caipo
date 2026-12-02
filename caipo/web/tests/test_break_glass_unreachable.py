@@ -83,8 +83,9 @@ def test_no_route_is_a_break_glass_route() -> None:
     # (Day 42). Two more are the page about CAIPO and the page of
     # guarantees (Days 44 and 45), which only read. Two more begin a sign-in
     # with Google and take its return (ADR-0027, Day 58). They can make and
-    # sign in to a Reader's account, and reach no other.
-    assert len(routes) == 84
+    # sign in to a Reader's account, and reach no other. Two more are the
+    # privacy notice and the terms of use (Day 59), which only read.
+    assert len(routes) == 86
     for route in routes:
         described = f"{route.name} {route.pattern} {route.callback.__module__}"
         assert "break" not in described.lower()

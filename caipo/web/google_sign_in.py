@@ -36,9 +36,11 @@ from caipo.web import sessions
 from caipo.web.access import public
 from caipo.web.authentication import (
     GOOGLE_CANCELLED,
+    GOOGLE_METHOD,
     GOOGLE_REFUSED,
     GOOGLE_RESULT_FIELD,
     NEXT_FIELD,
+    remember_method,
     safe_destination,
     source,
 )
@@ -172,7 +174,7 @@ def callback(request: HttpRequest) -> HttpResponse:
         # account's code is abandoned, and the session key is replaced.
         sessions.end_pending_sign_in(request)
         login(request, result.user)
-        return _to(safe_destination(request, flow.destination))
+        return remember_method(_to(safe_destination(request, flow.destination)), GOOGLE_METHOD)
     if (
         result.outcome == GoogleSignInOutcome.SECOND_FACTOR_REQUIRED
         and result.challenge is not None
@@ -180,7 +182,7 @@ def callback(request: HttpRequest) -> HttpResponse:
         sessions.begin_pending_sign_in(
             request, challenge=result.challenge, destination=flow.destination
         )
-        return _to(reverse("login-verify"))
+        return remember_method(_to(reverse("login-verify")), GOOGLE_METHOD)
     return _to(_sign_in_page(result.outcome.value))
 
 
