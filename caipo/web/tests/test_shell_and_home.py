@@ -183,6 +183,69 @@ def test_the_current_section_is_marked(client: Client, user_with_roles: UserFact
     assert re.findall(r'href="([^"]+)" aria-current="page"', on_entry) == ["/registry/"]
 
 
+def _menus(page: str) -> dict[str, list[str]]:
+    """Each menu of the sections, by its button, with the pages it opens."""
+    sections = _navigation(page).split('class="nav-menu nav-menu--account"')[0]
+    return {
+        " ".join(re.sub("<[^>]+>", " ", button).split()): re.findall(r'href="([^"]+)"', panel)
+        for button, panel in re.findall(
+            r"<summary[^>]*>(.*?)</summary>\s*<div[^>]*>(.*?)</div>", sections, re.S
+        )
+    }
+
+
+def _in_view(page: str) -> list[str]:
+    """The pages offered beside the menus, in their order."""
+    sections = _navigation(page).split('class="nav-menu nav-menu--account"')[0]
+    return re.findall(r'href="([^"]+)"', re.sub(r"<details.*?</details>", "", sections, flags=re.S))
+
+
+def test_the_sections_used_most_are_in_view_and_the_records_open_from_a_menu(
+    client: Client, user_with_roles: UserFactory
+) -> None:
+    page = _text(signed_in(client, user_with_roles(Role.READER)).get(HOME))
+
+    assert _in_view(page) == [
+        "/",
+        "/policies/",
+        "/indicators/",
+        "/analysis/",
+        "/articles/",
+        "/assistant/",
+    ]
+    assert _menus(page) == {"Records": ["/sources/", "/registry/", "/searches/"]}
+
+
+def test_a_menu_that_would_hold_one_page_is_a_link_to_it(
+    client: Client, user_with_roles: UserFactory
+) -> None:
+    # An Administrator may open the registry, and neither sources nor searches.
+    page = _text(verified(client, user_with_roles(Role.ADMINISTRATOR)).get(HOME))
+
+    assert _in_view(page) == ["/", "/registry/"]
+    assert _menus(page) == {
+        "Administration": [
+            "/administration/accounts/",
+            "/administration/second-factor-requests/",
+            "/administration/recovery-requests/",
+            "/administration/recoveries/",
+            "/administration/audit/",
+            "/articles/review/",
+        ]
+    }
+
+
+def test_the_menu_that_holds_the_current_page_says_so(
+    client: Client, user_with_roles: UserFactory
+) -> None:
+    signed_in(client, user_with_roles(Role.READER))
+
+    assert set(_menus(_text(client.get(REGISTRY)))) == {"Records (current section)"}
+    assert set(_menus(_text(client.get("/policies/")))) == {"Records"}
+    account = _navigation(_text(client.get("/login/"))).split("nav-menu--account")[1]
+    assert '<summary class="is-current">' in account and "(current section)" in account
+
+
 def test_the_navigation_shows_no_email_address(
     client: Client, user_with_roles: UserFactory
 ) -> None:
@@ -202,13 +265,15 @@ def test_a_page_about_signing_in_carries_no_navigation_even_when_signed_in(
         page = _text(client.get(url))
         assert _navigation(page) == "", url
         assert "navigation.js" not in page, url
+        assert "guide" not in page.split("</title>")[1], url
 
 
-def test_the_navigation_script_is_loaded_only_with_the_navigation(
-    client: Client, user_with_roles: UserFactory
+@pytest.mark.parametrize("script", ["navigation.js", "guide.js"])
+def test_the_scripts_of_the_shell_are_loaded_only_with_the_navigation(
+    client: Client, user_with_roles: UserFactory, script: str
 ) -> None:
-    assert "navigation.js" not in _text(client.get(HOME))
-    assert "navigation.js" in _text(signed_in(client, user_with_roles(Role.READER)).get(HOME))
+    assert script not in _text(client.get(HOME))
+    assert script in _text(signed_in(client, user_with_roles(Role.READER)).get(HOME))
 
 
 # --- Assets --------------------------------------------------------------------------------------
@@ -244,8 +309,18 @@ def test_every_font_is_kept_with_its_licence() -> None:
         assert path.read_bytes()[:4] == b"wOF2", path.name
 
 
-def test_the_navigation_script_sends_nothing_anywhere() -> None:
-    script = _static("web/navigation.js").read_text()
+def test_with_less_motion_asked_for_no_animation_repeats() -> None:
+    # Shortened to almost nothing, an endless animation would flicker.
+    reduced = (
+        _static("web/caipo.css").read_text().split("@media (prefers-reduced-motion: reduce)")[1]
+    )
+
+    assert "animation-iteration-count: 1 !important" in reduced.split("@media")[0]
+
+
+@pytest.mark.parametrize("name", ["navigation.js", "guide.js"])
+def test_the_scripts_of_the_shell_send_nothing_anywhere(name: str) -> None:
+    script = _static(f"web/{name}").read_text()
 
     for sender in ("fetch", "XMLHttpRequest", "sendBeacon", "http", "cookie", "localStorage"):
         assert sender not in script

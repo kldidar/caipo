@@ -26,17 +26,26 @@ class NavItem:
 
 
 @dataclass(frozen=True)
-class NavGroup:
+class NavMenu:
+    """Sections that open from one button of the masthead."""
+
     label: str | Promise
     items: tuple[NavItem, ...]
+
+    @property
+    def current(self) -> bool:
+        return any(item.current for item in self.items)
 
 
 @dataclass(frozen=True)
 class Navigation:
     initials: str
-    groups: tuple[NavGroup, ...]
+    items: tuple[NavItem, ...]
+    menus: tuple[NavMenu, ...]
     account_items: tuple[NavItem, ...]
     on_account_page: bool
+    # Whether the current page is any page the account menu leads to.
+    in_account_menu: bool
     # The help panel at the bottom right (ADR-0025 point 3), for an account
     # that may ask the help assistant.
     help_panel: bool
@@ -46,16 +55,20 @@ class Navigation:
 # the current section. Registry routes are matched by their common prefix.
 type _Entry = tuple[str, str | Promise, frozenset[str]]
 
-_WORKSPACE: tuple[_Entry, ...] = (
+# The sections always in view. The others open from a menu, so that the
+# masthead stays on one line however many pages an account may open.
+_SECTIONS: tuple[_Entry, ...] = (
     ("home", _("Overview"), frozenset({"home"})),
     ("policies", _("Policies"), frozenset({"polic*"})),
     ("indicators", _("Indicators"), frozenset({"indicator*"})),
     ("analyses", _("Analysis"), frozenset({"analys*"})),
-    ("searches", _("Searches"), frozenset({"search*"})),
-    ("research-assistant", _("Assistant"), frozenset({"research-assistant"})),
     ("articles", _("Articles"), frozenset({"articles", "article", "article-new", "articles-mine"})),
+    ("research-assistant", _("Assistant"), frozenset({"research-assistant"})),
+)
+_RECORDS: tuple[_Entry, ...] = (
     ("sources", _("Sources"), frozenset({"source*"})),
     ("registry", _("Registry"), frozenset({"registry*"})),
+    ("searches", _("Searches"), frozenset({"search*"})),
 )
 _ADMINISTRATION: tuple[_Entry, ...] = (
     (
@@ -153,20 +166,25 @@ def navigation(request: HttpRequest) -> dict[str, Navigation | None]:
     match = request.resolver_match
     current_route = (match.url_name or "") if match is not None else ""
     email = str(getattr(request.user, "email", ""))
-    groups = tuple(
-        group
-        for group in (
-            NavGroup(_("Workspace"), _items(_WORKSPACE, held, current_route)),
-            NavGroup(_("Administration"), _items(_ADMINISTRATION, held, current_route)),
-        )
-        if group.items
-    )
+    items = _items(_SECTIONS, held, current_route)
+    menus: list[NavMenu] = []
+    for label, entries in ((_("Records"), _RECORDS), (_("Administration"), _ADMINISTRATION)):
+        offered = _items(entries, held, current_route)
+        if len(offered) == 1:
+            # A menu of one page would only add a step.
+            items += offered
+        elif offered:
+            menus.append(NavMenu(label, offered))
+    account_items = _items(_ACCOUNT, held, current_route)
+    on_account_page = current_route == "login"
     return {
         "navigation": Navigation(
             initials=_initials(email),
-            groups=groups,
-            account_items=_items(_ACCOUNT, held, current_route),
-            on_account_page=current_route == "login",
+            items=items,
+            menus=tuple(menus),
+            account_items=account_items,
+            on_account_page=on_account_page,
+            in_account_menu=on_account_page or any(item.current for item in account_items),
             help_panel=_may_open("help-ask", held),
         )
     }

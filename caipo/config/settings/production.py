@@ -23,3 +23,6 @@ DATABASES = {"default": env.postgres_database()}
 PUBLIC_BASE_URL = env.https_origin("CAIPO_PUBLIC_URL")
 
 GROQ_API_KEY = env.required("GROQ_API_KEY")
+
+# Off whatever the environment holds (ADR-0027 point 18).
+GOOGLE_SIGN_IN_OPEN = False

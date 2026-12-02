@@ -106,6 +106,22 @@ def test_the_panel_is_not_offered_to_whoever_may_not_ask(
         assert "htmx" not in page
 
 
+def test_the_character_is_named_for_what_it_opens(
+    client: Client, user_with_roles: UserFactory
+) -> None:
+    # Only an account that may ask is offered the assistant. For anyone else
+    # the character leads to the help pages, and says nothing of an assistant.
+    asker = _text(signed_in(Client(), user_with_roles(Role.READER)).get("/"))
+    anonymous = _text(client.get("/"))
+    administrator = _text(verified(Client(), user_with_roles(Role.ADMINISTRATOR)).get("/"))
+
+    assert "Ask AI" in asker and "guide-link" not in asker
+    for page in (anonymous, administrator):
+        assert '<a class="guide guide-link" href="/help/">' in page
+        assert '<span class="guide__name">Help</span>' in page
+        assert "Ask AI" not in page and "help assistant" not in page
+
+
 def test_an_anonymous_visitor_may_not_ask(client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     provider = _provider(monkeypatch)
 

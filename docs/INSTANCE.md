@@ -82,6 +82,23 @@ Notes:
 - Variables set in the shell take precedence over `.env`, so these commands reach Neon, not your development database.
 - `seed_demo` runs with your development settings, as ADR-0024 point 4 requires. It loads the demonstration records, the World Bank values, the demonstration texts, and the retrieval index.
 
+### Later: a change that brings a migration
+
+Render rebuilds the site as soon as a change is merged, but nothing migrates the database. When a pull request says that it brings a migration and that the migration can go first, **apply it before the merge**. Run these commands from the folder that holds that pull request's code. Do not run `seed_demo` again.
+
+```
+read -s -p "Neon password: " NEON && echo
+export PGSSLMODE=require POSTGRES_HOST=<neon host> POSTGRES_DB=<db> POSTGRES_USER=<user> \
+       POSTGRES_PASSWORD="$NEON" POSTGRES_PORT=5432
+uv run --env-file ~/caipo/.env python manage.py shell -c "from django.db import connection; connection.ensure_connection(); print('OK', connection.settings_dict['HOST'])"
+uv run --env-file ~/caipo/.env python manage.py migrate --plan
+uv run --env-file ~/caipo/.env python manage.py migrate
+unset NEON PGSSLMODE POSTGRES_HOST POSTGRES_DB POSTGRES_USER POSTGRES_PASSWORD POSTGRES_PORT
+```
+
+- The first command must print `OK` and the Neon host, and the plan must list only the migrations that the pull request names. Otherwise stop. Run the last line even if you stopped, so that later commands do not reach Neon.
+- **`accounts 0017` (sign-in with Google, Day 58)** can go first. It adds a table and widens checks, and changes no row. It was tested on 2026-11-30 on a scratch database with the demonstration data. With the code before it and the new database, signing in and the two pages tried worked. With the new code and the old database, the pages and the shared account worked, and beginning to enrol a second factor failed with an error. Sign-in with Google stays off on the instance either way.
+
 ## 5. Check before anyone is given the link
 
 1. Open the site:

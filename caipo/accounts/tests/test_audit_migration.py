@@ -29,6 +29,7 @@ ARTICLE_WIDENING = ("accounts", "0014_audit_article_targets")
 CITATION_FIELDS = ("accounts", "0015_registry_citations")
 # One field for the synthetic text of a demonstration document (ADR-0025).
 TEXT_FIELD = ("accounts", "0016_segments")
+EXTERNAL_IDENTITY = ("accounts", "0017_external_identity")
 
 TABLES = {"accounts_auditevent", "accounts_auditeventchange"}
 FUNCTIONS = {"accounts_auditevent_refuse_change", "accounts_auditeventchange_refuse_change"}
@@ -125,7 +126,8 @@ def test_it_follows_the_one_before_it_and_only_a_widening_follows_it() -> None:
     assert loader.get_migration(*ARTICLE_WIDENING).dependencies == [REGISTRATION]
     assert loader.get_migration(*CITATION_FIELDS).dependencies == [ARTICLE_WIDENING]
     assert loader.get_migration(*TEXT_FIELD).dependencies == [CITATION_FIELDS]
-    assert loader.graph.leaf_nodes("accounts") == [TEXT_FIELD]
+    assert loader.get_migration(*EXTERNAL_IDENTITY).dependencies == [TEXT_FIELD]
+    assert loader.graph.leaf_nodes("accounts") == [EXTERNAL_IDENTITY]
 
 
 def test_applied_it_has_made_the_tables_their_constraints_and_their_triggers() -> None:

@@ -271,6 +271,45 @@ Opening the link (`http://127.0.0.1:8000/activate/#<token>`) and choosing a pass
 
 Registering never gives another role. An Administrator grants one on the account's page, `/administration/accounts/<id>/`, with a reason.
 
+## Signing in with Google
+
+Optional, and only in development ([ADR-0027](adr/0027-sign-in-with-google-for-readers.md)). Without the two values below there is no button, and everything else works as before. Nothing here costs money, and no payment method is needed. If Google asks for one, stop. Google changes the names in its console from time to time.
+
+1. Open <https://console.cloud.google.com/> with your own Google account. Create a project, for example `caipo-dev`, and make sure that it is the one selected.
+2. Open **Google Auth Platform** (or **APIs & Services → OAuth consent screen**) and fill in the first setup: an app name, your email address, the audience **External**, and your contact address. Add no logo and no scopes: CAIPO asks only for `openid` and `email`. Leave the app in testing. If Google later refuses your test account, add it under **Audience → Test users**.
+3. Under **Clients**, create a client of the type **Web application**. Leave **Authorised JavaScript origins** empty. Under **Authorised redirect URIs** add exactly this address, with `127.0.0.1` and the last `/`:
+
+   ```
+   http://127.0.0.1:8000/login/google/callback/
+   ```
+
+4. Copy the client ID and the client secret into **your own `.env`**, and nowhere else. Google may show the secret only once. Never send it to anyone, paste it into a chat, or commit it.
+
+   ```
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   ```
+
+5. Apply the migrations and start the server again, because it reads `.env` only when it starts:
+
+   ```
+   uv run --env-file .env python manage.py migrate
+   uv run --env-file .env python manage.py runserver
+   ```
+
+6. Open <http://127.0.0.1:8000/login/>. Use `127.0.0.1` and not `localhost`, because the cookie and Google's return belong to that address. Choose **Continue with Google**.
+
+Use a Google account whose address **has no CAIPO account**. Your Administrator's address is refused by design, and nothing about that account changes: it still signs in with its password and its code. A new account is a Reader, can be given no other role, and cannot be recovered if its Google account is lost. Only Gmail and Google Workspace addresses can be used.
+
+| What you see | What it usually means |
+|---|---|
+| There is no button | One of the two values is empty, or the server was not started again |
+| Google says `redirect_uri_mismatch` | The address in step 3 is not exactly the same |
+| "This Google account cannot be used here" | The address already has a CAIPO account, or is not Gmail or Workspace; or the sign-in took more than ten minutes or was begun at `localhost` |
+| "Google did not answer" | There is no connection, or the client ID or secret is wrong. The server's log says which: `HTTP 401` is usually the client |
+
+To turn it off, empty either value and start the server again. Accounts already made with Google stay, and cannot be signed in to while it is off. Sessions that are open go on until they end.
+
 ## Contributed articles
 
 Decided in [ADR-0022](adr/0022-contributed-articles.md).

@@ -1,9 +1,10 @@
 """What every page needs to know about the public demonstration instance (ADR-0024).
 
 A context processor: whether the page carries the instance's notice, and
-whether registration and password reset are open, so that no page offers
-what the instance has closed. Elsewhere the notice is absent and both are
-open.
+whether registration, password reset, and sign-in with Google are open, so
+that no page offers what is closed. Outside the instance the notice is absent
+and the first two are open. Sign-in with Google is open in development only
+(ADR-0027).
 """
 
 from typing import Any
@@ -27,12 +28,16 @@ def instance(request: HttpRequest) -> dict[str, Any]:
             "demonstration": settings.DEMONSTRATION_INSTANCE,
             "registration_open": settings.REGISTRATION_OPEN,
             "password_reset_open": settings.PASSWORD_RESET_OPEN,
+            "google_sign_in_open": settings.GOOGLE_SIGN_IN_OPEN,
         }
     }
 
 
 def permissions_shown(context: AuthenticationContext | None) -> frozenset[Permission]:
-    """The permissions the pages act on: the account's, less what the shared account is not given.
+    """The permissions the pages act on: the account's, less what it cannot use.
+
+    The shared account changes nothing about itself (ADR-0024 point 5), and an
+    account made with Google has no second factor (ADR-0027 point 2).
 
     The authorization policy itself reads no setting; this narrows only what
     the web layer opens and offers. The services refuse the same changes.
@@ -40,6 +45,13 @@ def permissions_shown(context: AuthenticationContext | None) -> frozenset[Permis
     held = selectors.permissions_of(context)
     if context is not None and is_shared_account(context.user):
         return held - SHARED_WITHHELD
+    if (
+        context is not None
+        # Asked first: it needs no query, and no account made with Google has one.
+        and not context.user.has_usable_password()
+        and selectors.has_external_identity(context.user)
+    ):
+        return held - {Permission.MFA_MANAGE_OWN}
     return held
 
 

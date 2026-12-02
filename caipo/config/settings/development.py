@@ -29,3 +29,8 @@ CSRF_COOKIE_SECURE = False
 
 # Optional in development: without it the assistants say they are not configured.
 GROQ_API_KEY = env.optional("GROQ_API_KEY")
+
+# Sign-in with Google is on only once both are set (ADR-0027 point 18).
+GOOGLE_CLIENT_ID = env.optional("GOOGLE_CLIENT_ID")
+GOOGLE_CLIENT_SECRET = env.optional("GOOGLE_CLIENT_SECRET")
+GOOGLE_SIGN_IN_OPEN = bool(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET)

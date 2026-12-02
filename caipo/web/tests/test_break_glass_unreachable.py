@@ -81,8 +81,10 @@ def test_no_route_is_a_break_glass_route() -> None:
     # (ADR-0025, Day 41), which asks a question of the assistant. Three more
     # are the help pages, which only read, and the help assistant's question
     # (Day 42). Two more are the page about CAIPO and the page of
-    # guarantees (Days 44 and 45), which only read.
-    assert len(routes) == 82
+    # guarantees (Days 44 and 45), which only read. Two more begin a sign-in
+    # with Google and take its return (ADR-0027, Day 58). They can make and
+    # sign in to a Reader's account, and reach no other.
+    assert len(routes) == 84
     for route in routes:
         described = f"{route.name} {route.pattern} {route.callback.__module__}"
         assert "break" not in described.lower()

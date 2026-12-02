@@ -96,6 +96,9 @@ LOGIN_URL = "login"
 LOGIN_THROTTLE_WINDOW = timedelta(minutes=15)
 LOGIN_THROTTLE_ACCOUNT_FAILURES = 5
 LOGIN_THROTTLE_SOURCE_FAILURES = 20
+# Sign-ins with Google that got no usable answer from it, from one source
+# within the same window (ADR-0027). They are not refusals.
+GOOGLE_UNAVAILABLE_SOURCE_LIMIT = 10
 
 # Second factor (ADR-0014). Repository-versioned like the limits above, and
 # for the same reason. None of these can turn the requirement off: which roles
@@ -254,6 +257,11 @@ LOGGING = {
     },
     "filters": {
         "expected_refusal": {"()": "caipo.core.structured_logging.ExpectedRefusalFilter"},
+        # Google returns a one-time code in this address (ADR-0027 point 9).
+        "google_return": {
+            "()": "caipo.core.structured_logging.QueryStringFilter",
+            "path": "/login/google/",
+        },
     },
     "handlers": {
         "stdout": {
@@ -267,7 +275,7 @@ LOGGING = {
         # Named so that Django's own default handlers are replaced and these
         # loggers reach the root handler once, in the same format as the rest.
         "django": {"level": "INFO", "propagate": True},
-        "django.server": {"level": "INFO", "propagate": True},
+        "django.server": {"level": "INFO", "propagate": True, "filters": ["google_return"]},
         # Django's summary line of a refusal stays and loses only its
         # traceback, which repeats where PermissionDenied was raised. The
         # structured denial event logged by the code that refused stays too.
@@ -290,6 +298,12 @@ DEMONSTRATION_INSTANCE = False
 # instance sends none, so it closes both.
 REGISTRATION_OPEN = True
 PASSWORD_RESET_OPEN = True
+# Registration and sign-in with Google (ADR-0027). Off here and in production:
+# only development turns it on, once the owner has set its client. Turning it on
+# for the public instance needs an ADR of its own.
+GOOGLE_SIGN_IN_OPEN = False
+GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_SECRET = ""
 # The demonstration account whose address and password are published, and
 # which may therefore change nothing about itself. Empty: there is none.
 SHARED_ACCOUNT_EMAIL = ""
