@@ -1,4 +1,5 @@
 {% extends "web/base.html" %}
+{% load i18n %}
 {% comment %}
   A page about signing in, activating an account, or resetting a password.
   It shows the same thing whoever asks, signed in or not, so it carries no
@@ -9,10 +10,11 @@
 {% block help_panel %}{% endblock %}
 {% block main_class %}auth{% endblock %}
 {% block content %}
-  {% include "web/includes/auth_aside.html" %}
+  {% include "web/includes/entry_photo.html" %}
   <div class="auth__main">
-    <div class="auth__card">
+    <div class="auth__card entry">
       {% block card %}{% endblock %}
+      <p class="entry__legal"><a href="{% url 'privacy' %}">{% translate "Privacy" %}</a><a href="{% url 'terms' %}">{% translate "Terms" %}</a></p>
     </div>
   </div>
 {% endblock %}

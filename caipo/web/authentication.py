@@ -11,6 +11,7 @@ the code is accepted.
 """
 
 import ipaddress
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import login, logout
@@ -58,6 +59,16 @@ GOOGLE_MESSAGES = {
     GOOGLE_CANCELLED: _("Signing in with Google was cancelled."),
 }
 
+# Which way in this browser last used, so that the sign-in page can mark its
+# button. The cookie holds one of these two words and nothing else: it names
+# no account, and a value it does not hold is ignored. It is written when a
+# password or Google's return is accepted, never on a refusal, and is kept
+# after signing out, because it is for the next sign-in.
+LAST_METHOD_COOKIE = "caipo_last_sign_in"
+LAST_METHOD_LIFETIME = timedelta(days=180)
+EMAIL_METHOD = "email"
+GOOGLE_METHOD = "google"
+
 
 def source(request: HttpRequest) -> str:
     """Return the address the request came from, for throttling and the record of a sign-in.
@@ -86,6 +97,31 @@ def safe_destination(request: HttpRequest, candidate: str) -> str:
     ):
         return candidate
     return reverse("login")
+
+
+def remember_method(response: HttpResponse, method: str) -> HttpResponse:
+    """Mark the way in that was just accepted, for this browser's next sign-in.
+
+    Precondition: `method` is `EMAIL_METHOD` or `GOOGLE_METHOD`. Side effect:
+    sets the cookie on the response, secure wherever the session cookie is.
+    """
+    if method not in (EMAIL_METHOD, GOOGLE_METHOD):
+        raise ValueError("Unknown sign-in method")
+    response.set_cookie(
+        LAST_METHOD_COOKIE,
+        method,
+        max_age=int(LAST_METHOD_LIFETIME.total_seconds()),
+        secure=settings.SESSION_COOKIE_SECURE,
+        httponly=True,
+        samesite="Lax",
+    )
+    return response
+
+
+def remembered_method(request: HttpRequest) -> str | None:
+    """Return the way in this browser last used, or None if its cookie holds anything else."""
+    value = request.COOKIES.get(LAST_METHOD_COOKIE)
+    return value if value in (EMAIL_METHOD, GOOGLE_METHOD) else None
 
 
 @public
@@ -120,7 +156,9 @@ def sign_in(request: HttpRequest) -> HttpResponse:
                 # known before signing in is worth nothing afterwards.
                 sessions.end_pending_sign_in(request)
                 login(request, result.user)
-                return HttpResponseRedirect(safe_destination(request, destination))
+                return remember_method(
+                    HttpResponseRedirect(safe_destination(request, destination)), EMAIL_METHOD
+                )
             if (
                 result.outcome == SignInOutcome.SECOND_FACTOR_REQUIRED
                 and result.challenge is not None
@@ -130,7 +168,7 @@ def sign_in(request: HttpRequest) -> HttpResponse:
                 sessions.begin_pending_sign_in(
                     request, challenge=result.challenge, destination=local_destination
                 )
-                return HttpResponseRedirect(reverse("login-verify"))
+                return remember_method(HttpResponseRedirect(reverse("login-verify")), EMAIL_METHOD)
             if result.outcome == SignInOutcome.THROTTLED:
                 status, error = 429, THROTTLED_MESSAGE
             else:
@@ -163,6 +201,12 @@ def sign_in(request: HttpRequest) -> HttpResponse:
         "can_enter_registry": selectors.can(actor, Permission.REGISTRY_INSTITUTIONS_MANAGE),
         "activated": "activated" in request.GET,
         "password_reset": "reset" in request.GET,
+        "last_method": remembered_method(request),
+        # The email form is behind its button, except where the visitor was
+        # just using it, or was just told to use it.
+        "email_open": request.method == "POST"
+        or error is not None
+        or bool({"activated", "reset"} & set(request.GET)),
         # The public instance publishes its shared account (ADR-0024 point 5).
         "shared_account": (
             {"email": settings.SHARED_ACCOUNT_EMAIL, "password": settings.SHARED_ACCOUNT_PASSWORD}

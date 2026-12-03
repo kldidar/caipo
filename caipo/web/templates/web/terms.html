@@ -1,0 +1,39 @@
+{% extends "web/base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Terms" %}{% endblock %}
+{% block main_class %}page page--medium{% endblock %}
+
+{% block content %}
+  <header class="page-header">
+    <h1>{% translate "Terms" %}</h1>
+    <p class="lede">{% translate "What this site is, what it offers, and on what terms its text and code may be used." %}</p>
+  </header>
+
+  <p class="notice notice--warning"><span>{% blocktranslate %}An AI assistant drafted this page from the decisions recorded in the project's <a href="{{ repository }}">repository</a>. It is not legal advice.{% endblocktranslate %}</span></p>
+
+  <section class="section" aria-labelledby="terms-site">
+    <h2 id="terms-site">{% translate "What this site is" %}</h2>
+    <p>{% translate "A demonstration of CAIPO, a research platform built for one study. Its records are demonstration data, which is synthetic and labelled as such on every page, or reference data, which is real and public and kept exactly as published. It is not the research platform, and nothing on it is a finding of the study." %}</p>
+    {% if instance.demonstration %}<p>{% translate "It runs on free hosting. When nobody has used it for a while it sleeps, and takes about a minute to wake. It is taken down by 30 June 2027 at the latest." %}</p>{% endif %}
+    <p>{% translate "It is offered as it is, with no promise that it is available, complete or free of errors." %}</p>
+  </section>
+
+  <section class="section" aria-labelledby="terms-assistants">
+    <h2 id="terms-assistants">{% translate "The assistants" %}</h2>
+    <p>{% translate "They answer only from this site's own texts and records. Each statement they show has passed the site's checks, and when the evidence is not enough they say so instead of answering. The checks cannot make an answer right, and no person has yet judged the quality of the answers in any language." %}</p>
+  </section>
+
+  <section class="section" aria-labelledby="terms-use">
+    <h2 id="terms-use">{% translate "Using its text and code" %}</h2>
+    <ul>
+      <li>{% blocktranslate %}The code is published under the MIT License, in the <a href="{{ repository }}">repository</a>.{% endblocktranslate %}</li>
+      <li>{% translate "A contributed article is its author's own text and view, published under CC BY 4.0. It is not evidence." %}</li>
+      <li>{% translate "Each source keeps its own terms of use, recorded with it." %}</li>
+      <li>{% translate "No licence has been decided yet for CAIPO's own research data." %}</li>
+      <li>{% translate "The photograph on the sign-in page is NASA's and in the public domain." %}</li>
+    </ul>
+  </section>
+
+  <p class="muted"><small>{% translate "Last changed on 2 December 2026. Earlier versions are in the repository's history." %}</small></p>
+{% endblock %}

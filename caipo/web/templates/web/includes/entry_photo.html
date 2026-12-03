@@ -1,0 +1,5 @@
+{% load i18n static %}<figure class="entry-photo">
+  {# Decoration: the credit below says what it is, so the image itself is silent. #}
+  <img src="{% static 'web/images/central-asia-960.webp' %}" srcset="{% static 'web/images/central-asia-960.webp' %} 960w, {% static 'web/images/central-asia-1920.webp' %} 1920w" sizes="(max-width: 960px) 100vw, 55vw" width="960" height="709" alt="" decoding="async" fetchpriority="high">
+  <figcaption class="entry-photo__credit">{% translate "Central Asia from NASA's Aqua satellite, 27 September 2020" %}</figcaption>
+</figure>

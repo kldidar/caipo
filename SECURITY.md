@@ -242,6 +242,8 @@ Sign-in with an email address and a password, on Django's own authentication and
 | `SameSite` | `Lax` for both cookies | Same |
 | Lifetime | Until the browser closes, and at most 12 hours on the server | Same |
 
+**The mark of the way in last used** (Day 59). After a password or Google's return is accepted, the response sets `caipo_last_sign_in` to `email` or `google`, so that the sign-in page can mark that button "Last used". Nothing else is ever written to it, and any other value is ignored. It names no account, is not signed because changing it changes only which button is marked, and is kept for 180 days and after signing out, since it is for the next sign-in. It is `HttpOnly`, `SameSite=Lax`, and `Secure` wherever the session cookie is. It is not written on a refusal. Residual risk: on a computer shared by several people, it tells the next one which way the last one signed in. The privacy notice (`/privacy/`) names it with the other cookies.
+
 **Sign-in records.** Each sign-in, refused sign-in, sign-out, and change to a second factor is an AuthenticationEvent: type, time, the account if the email address belongs to one, and the request's correlation ID. The table is append-only and protected by a database trigger in the same way as role events. It holds no password, password hash, second-factor code or secret, challenge token, session identifier, header, or address. What was typed as the email address, and where the request came from, are stored only as keyed hashes, because people type passwords into the email field. A refused sign-in for an address that has no account names nobody.
 
 **Brute-force protection the application provides**

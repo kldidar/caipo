@@ -42,6 +42,10 @@ def deployment_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         "GROQ_API_KEY": "TEST-groq-key-not-real",
     }.items():
         monkeypatch.setenv(name, value)
+    # Set on a computer where sign-in with Google is tried, and not in CI. The
+    # tests that need them set them; the others must not depend on them.
+    for name in ("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"):
+        monkeypatch.delenv(name, raising=False)
 
 
 def test_suite_runs_under_the_testing_settings() -> None:

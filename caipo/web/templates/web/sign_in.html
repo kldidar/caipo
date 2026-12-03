@@ -5,6 +5,9 @@
 
 {% block main_class %}{% if user.is_authenticated %}page page--medium{% else %}auth{% endif %}{% endblock %}
 
+{# The guide at the bottom right would cover the buttons, which sit at the bottom on a phone. #}
+{% block help_panel %}{% if user.is_authenticated %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block content %}
   {% if user.is_authenticated %}
     <header class="page-header page-header--account">
@@ -49,17 +52,16 @@
       <button type="submit" class="button--secondary">{% translate "Sign out" %}</button>
     </form>
   {% else %}
-    {% include "web/includes/auth_aside.html" %}
+    {% include "web/includes/entry_photo.html" %}
     <div class="auth__main">
-      <div class="auth__card">
-        <p class="eyebrow">{% translate "Research workspace" %}</p>
-        <h1>{% translate "Sign in" %}</h1>
+      <div class="auth__card entry">
+        <h1 class="visually-hidden">{% translate "Sign in" %}</h1>
         {% if error %}
-          <p role="alert">{{ error }}</p>
+          <p class="entry__message" role="alert">{{ error }}</p>
         {% elif activated %}
-          <p role="status">{% translate "Your account is active. Sign in with your email address and the password you chose." %}</p>
+          <p class="entry__message" role="status">{% translate "Your account is active. Sign in with your email address and the password you chose." %}</p>
         {% elif password_reset %}
-          <p role="status">{% translate "Your password has been changed. Sign in with your email address and the new password." %}</p>
+          <p class="entry__message" role="status">{% translate "Your password has been changed. Sign in with your email address and the new password." %}</p>
         {% endif %}
         {% if shared_account %}
           <div class="notice shared-account">
@@ -70,22 +72,33 @@
             </dl>
           </div>
         {% endif %}
-        <form method="post" action="{% url 'login' %}" novalidate>
-          {% csrf_token %}
-          {% if next %}<input type="hidden" name="{{ next_field }}" value="{{ next }}">{% endif %}
-          {% for field in form %}
-            <p>
-              {{ field.label_tag }}
-              {{ field }}
-              {% for field_error in field.errors %}<span role="alert">{{ field_error }}</span>{% endfor %}
-            </p>
-          {% endfor %}
-          <button type="submit">{% translate "Sign in" %}</button>
-        </form>
         {% include "web/includes/google_button.html" %}
-        {% if instance.password_reset_open %}<p class="auth__links"><a href="{% url 'password-reset' %}">{% translate "Forgotten your password?" %}</a></p>{% endif %}
-        {% if instance.registration_open %}<p class="auth__links"><a href="{% url 'register' %}">{% translate "No account? Create one" %}</a></p>{% endif %}
-        <p class="muted"><small>{% translate "A new account can read the workspace. An Administrator gives the roles that add and review records." %}</small></p>
+        <details class="entry__email"{% if email_open %} open{% endif %}>
+          <summary class="entry__button entry__button--email">
+            <svg class="entry__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>{% translate "Continue with email" %}</span>
+            {% if last_method == "email" %}<span class="entry__badge">{% translate "Last used" %}</span>{% endif %}
+          </summary>
+          <form method="post" action="{% url 'login' %}" class="entry__form" novalidate>
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="{{ next_field }}" value="{{ next }}">{% endif %}
+            {% for field in form %}
+              <p>
+                {{ field.label_tag }}
+                {{ field }}
+                {% for field_error in field.errors %}<span role="alert">{{ field_error }}</span>{% endfor %}
+              </p>
+            {% endfor %}
+            <button type="submit">{% translate "Sign in" %}</button>
+          </form>
+          {% if instance.password_reset_open or instance.registration_open %}
+            <p class="entry__links">
+              {% if instance.password_reset_open %}<a href="{% url 'password-reset' %}">{% translate "Forgotten your password?" %}</a>{% endif %}
+              {% if instance.registration_open %}<a href="{% url 'register' %}">{% translate "Create an account" %}</a>{% endif %}
+            </p>
+          {% endif %}
+        </details>
+        <p class="entry__legal"><a href="{% url 'privacy' %}">{% translate "Privacy" %}</a><a href="{% url 'terms' %}">{% translate "Terms" %}</a></p>
       </div>
     </div>
   {% endif %}
