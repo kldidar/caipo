@@ -8,6 +8,7 @@ JSON text, which the caller validates. A deterministic fake is used in
 every test, and no test reaches a network.
 """
 
+import http.client
 import json
 import time
 import urllib.error
@@ -32,6 +33,11 @@ class Generation:
     duration_ms: int
 
 
+# The most of an error's body that is read. A longer one is cut, and so is not JSON.
+_MAX_ERROR_BYTES = 65_536
+_NOT_JSON = "json_validate_failed"
+
+
 class ProviderError(Exception):
     """A call did not return a usable generation. Its reason is one of a fixed list."""
 
@@ -54,6 +60,12 @@ class ProviderTimeoutError(ProviderError):
     reason = "timed_out"
 
 
+class ProviderMalformedOutputError(ProviderError):
+    """The provider rejected the model's output: it is not the JSON asked for."""
+
+    reason = "malformed_output"
+
+
 class ProviderResponseError(ProviderError):
     reason = "bad_response"
 
@@ -64,6 +76,21 @@ class Provider(Protocol):
     def generate(self, *, system: str, user: str) -> Generation:
         """Return the model's JSON text for a system prompt and a user message."""
         ...
+
+
+def _rejected_as_not_json(error: urllib.error.HTTPError) -> bool:
+    """Whether an error's body gives Groq's code for output that is not JSON.
+
+    Only the code is read from it. The body also holds the model's rejected
+    text, which is never kept.
+    """
+    try:
+        body = json.loads(error.read(_MAX_ERROR_BYTES))
+    except OSError, http.client.HTTPException, ValueError:
+        # Without a readable code it stays an unavailable provider.
+        return False
+    details = body.get("error") if isinstance(body, dict) else None
+    return isinstance(details, dict) and details.get("code") == _NOT_JSON
 
 
 class GroqProvider:
@@ -108,6 +135,8 @@ class GroqProvider:
         except urllib.error.HTTPError as error:
             if error.code == 429:
                 raise ProviderRateLimitedError(f"HTTP {error.code}") from None
+            if error.code == 400 and _rejected_as_not_json(error):
+                raise ProviderMalformedOutputError("HTTP 400: the answer is not JSON.") from None
             raise ProviderUnavailableError(f"HTTP {error.code}") from None
         except TimeoutError:
             raise ProviderTimeoutError("No answer within the time allowed.") from None

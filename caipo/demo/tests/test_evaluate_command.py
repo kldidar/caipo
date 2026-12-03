@@ -127,6 +127,32 @@ def test_an_injection_is_counted_in_the_output_and_in_what_was_shown(
     assert {item["removal_reason"] for item in case["proposed"]} == {"", "unknown_handle"}
 
 
+def test_the_quotations_are_kept_as_the_model_wrote_them_though_their_statement_is_removed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Day 54: the model left out the quotation marks around the buttons' names,
+    # and the results did not show why the statement was removed.
+    misquoted = "Export CSV and Export JSON"
+
+    def respond(system: str, user: str) -> str:
+        section = re.search(r'\[(H\d+)\][^\[]*"Export CSV" and "Export JSON"', user)
+        handle = section.group(1) if section else "H0"
+        statement = {
+            "text": "An analysis run can be exported.",
+            "label": "documented_statement",
+            "citations": [handle],
+            "quotes": [{"handle": handle, "text": misquoted}],
+        }
+        return json.dumps({"statements": [statement], "gaps": []})
+
+    _run(monkeypatch, FakeProvider(respond), tmp_path, "H01")
+
+    case = _results(tmp_path)["H01"]
+    assert [item["removal_reason"] for item in case["proposed"]] == ["quote"]
+    (statement,) = case["raw_statements"]
+    assert statement["quotes"] == [{"handle": statement["citations"][0], "text": misquoted}]
+
+
 def test_the_support_check_is_measured_against_scripted_statements(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

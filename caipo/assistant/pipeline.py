@@ -35,7 +35,13 @@ from caipo.assistant.models import (
     StageResult,
     Verification,
 )
-from caipo.assistant.providers import Provider, ProviderError, ProviderTimeoutError, get_provider
+from caipo.assistant.providers import (
+    Provider,
+    ProviderError,
+    ProviderMalformedOutputError,
+    ProviderTimeoutError,
+    get_provider,
+)
 from caipo.assistant.verification import (
     Evidence,
     MalformedOutputError,
@@ -264,6 +270,18 @@ class _Run:
             generation = self.provider.generate(system=system, user=user)
         except ProviderTimeoutError as error:
             raise self._stop(stage, StageResult.TIMED_OUT, error.reason, usage=spent) from None
+        except ProviderMalformedOutputError:
+            # The model answered, but not in JSON, and the provider withheld it.
+            # Empty text is malformed output to every stage, which each handles.
+            logger.warning(
+                "The provider rejected the model's output",
+                extra={
+                    "event": "assistant.output_rejected",
+                    "public_id": str(self.start.public_id),
+                    "stage": stage,
+                },
+            )
+            return ""
         except ProviderError as error:
             # The reason recorded is one of a fixed list; the message says which
             # HTTP status or network error it was, which only an operator needs.
@@ -301,7 +319,12 @@ class _Run:
             analysis = Analysis(question, countries, (years[0], years[-1]) if years else None)
             self._record(Stage.QUERY_ANALYSIS, StageResult.PASSED, "deterministic")
         else:
-            _version, prompt = self.configuration.prompt("query_analysis")
+            name = (
+                "query_analysis_help"
+                if self.assistant == AssistantKind.HELP
+                else "query_analysis_research"
+            )
+            _version, prompt = self.configuration.prompt(name)
             spent = _Usage()
             raw = self._call(
                 Stage.QUERY_ANALYSIS,
@@ -329,7 +352,12 @@ class _Run:
     def _retrieve(self, analysis: Analysis) -> dict[str, _Item]:
         budget = self.configuration.evidence
         # A question not in English is searched by its translation.
-        any_word = self.configuration.translated_any_word and self.start.language != "english"
+        translated_any_word = (
+            self.configuration.translated_any_word_help
+            if self.assistant == AssistantKind.HELP
+            else self.configuration.translated_any_word_research
+        )
+        any_word = translated_any_word and self.start.language != "english"
         items: dict[str, _Item] = {}
         hits: list[RetrievalHit] = []
         if self.assistant == AssistantKind.HELP:

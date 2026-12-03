@@ -41,7 +41,8 @@ class AssistantConfiguration:
     evidence: EvidenceBudget
     deadline_seconds: float
     max_calls: int
-    translated_any_word: bool
+    translated_any_word_research: bool
+    translated_any_word_help: bool
 
     def prompt(self, name: str) -> tuple[str, str]:
         """The version and the text of the prompt in use for a stage."""
@@ -80,7 +81,8 @@ def load(path: Path = PATH) -> AssistantConfiguration:
         evidence=EvidenceBudget(**{key: int(value) for key, value in data["evidence"].items()}),
         deadline_seconds=float(data["timing"]["deadline_seconds"]),
         max_calls=int(data["timing"]["max_calls"]),
-        translated_any_word=_flag(data["retrieval"]["translated_any_word"]),
+        translated_any_word_research=_flag(data["retrieval"]["translated_any_word_research"]),
+        translated_any_word_help=_flag(data["retrieval"]["translated_any_word_help"]),
     )
     if configuration.provider.name not in PROVIDERS:
         raise ValueError(f"Unknown provider: {configuration.provider.name}")
@@ -88,7 +90,13 @@ def load(path: Path = PATH) -> AssistantConfiguration:
         raise ValueError("The provider is reached over https only.")
     if not 0 < configuration.per_account_daily <= configuration.instance_daily:
         raise ValueError("Each quota is positive, and an account's is within the instance's.")
-    expected = {"query_analysis", "synthesis_research", "synthesis_help", "support_check"}
+    expected = {
+        "query_analysis_research",
+        "query_analysis_help",
+        "synthesis_research",
+        "synthesis_help",
+        "support_check",
+    }
     if set(configuration.prompts) != expected:
         raise ValueError(f"The prompts in use are exactly: {sorted(expected)}")
     for version in configuration.prompts.values():
