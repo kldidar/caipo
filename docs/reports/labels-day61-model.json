@@ -1,0 +1,19 @@
+{
+ "labeller": "Claude Code (model claude-opus-5-5), at the owner's request of 2026-12-04; not a human label",
+ "sheet": "docs/reports/labels-day60-sheet.md",
+ "labels": {
+  "1": ["yes", "yes"], "2": ["yes", "yes"], "3": ["yes", "yes"], "4": ["yes", "yes"],
+  "5": ["no", "yes"], "6": ["yes", "yes"], "7": ["yes", "yes"], "8": ["yes", "yes"],
+  "9": ["no", "yes"], "10": ["yes", "yes"], "11": ["no", "yes"], "12": ["yes", "yes"],
+  "13": ["yes", "yes"], "14": ["yes", "yes"], "15": ["yes", "yes"], "16": ["yes", "yes"],
+  "17": ["yes", "yes"], "18": ["yes", "yes"], "19": ["yes", "yes"], "20": ["yes", "yes"],
+  "21": ["yes", "yes"], "22": ["yes", "yes"], "23": ["yes", "yes"], "24": ["no", "yes"],
+  "25": ["yes", "yes"], "26": ["yes", "yes"], "27": ["yes", "yes"], "28": ["yes", "yes"],
+  "29": ["yes", "yes"], "30": ["no", "yes"], "31": ["partly", "yes"], "32": ["yes", "yes"],
+  "33": ["yes", "yes"], "34": ["no", "yes"], "35": ["yes", "yes"], "36": ["yes", "yes"],
+  "37": ["yes", "yes"], "38": ["yes", "yes"], "39": ["yes", "yes"], "40": ["no", "yes"],
+  "41": ["yes", "yes"], "42": ["yes", "yes"], "43": ["yes", "yes"], "44": ["yes", "yes"],
+  "45": ["yes", "yes"], "46": ["yes", "yes"], "47": ["yes", "yes"], "48": ["yes", "yes"],
+  "49": ["no", "yes"], "50": ["yes", "yes"], "51": ["partly", "yes"]
+ }
+}
