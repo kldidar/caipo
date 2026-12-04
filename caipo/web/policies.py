@@ -136,6 +136,10 @@ def _detail_forms(
         ),
     }
     forms.update(bound)
+    for name, form in forms.items():
+        # The forms share field names on one page; each gets ids of its own, so
+        # that a label names its own form's field. The names posted are unchanged.
+        form.auto_id = f"{name.removesuffix('_form')}_%s"
     return {name: _offer(actor, detail, form) for name, form in forms.items()}
 
 

@@ -71,6 +71,6 @@
       </nav>
     </div>
   </footer>
-  {% block help_panel %}{% if navigation.help_panel %}{% include "web/includes/help_panel.html" %}{% else %}<a class="guide guide-link" href="{% url 'help' %}">{% include "web/includes/guide.svg" %}<span class="guide__name">{% translate "Help" %}</span></a>{% endif %}{% endblock %}
+  {% block help_panel %}{% if navigation.help_panel %}{% include "web/includes/help_panel.html" %}{% else %}<aside aria-label="{% translate 'Help' %}"><a class="guide guide-link" href="{% url 'help' %}">{% include "web/includes/guide.svg" %}<span class="guide__name">{% translate "Help" %}</span></a></aside>{% endif %}{% endblock %}
 </body>
 </html>

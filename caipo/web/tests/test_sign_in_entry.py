@@ -334,3 +334,27 @@ def test_the_terms_page_names_the_licences(client: Client) -> None:
     assert "MIT License" in page
     assert "CC BY 4.0" in page
     assert "No licence has been decided yet for CAIPO's own research data." in page
+
+
+def _luminance(channels: tuple[float, float, float]) -> float:
+    def linear(value: float) -> float:
+        value /= 255
+        return value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+
+    red, green, blue = (linear(value) for value in channels)
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def test_the_photographs_credit_is_legible_over_any_part_of_the_photograph() -> None:
+    # The credit is small text over a photograph: its own backing must give it
+    # 4.5:1 (WCAG 1.4.3) even where the photograph is white.
+    stylesheet = Path(str(finders.find("web/caipo.css"))).read_text(encoding="utf-8")
+    rule = re.search(r"\.entry-photo__credit \{(.*?)\}", stylesheet, re.S)
+    assert rule
+    backing = re.search(r"background: rgb\(0 0 0 / ([0-9.]+)\);", rule.group(1))
+    text = re.search(r"color: (#fff|rgb\(255 255 255\));", rule.group(1))
+    assert backing and text
+
+    over_white = 255 * (1 - float(backing.group(1)))
+    contrast = 1.05 / (_luminance((over_white, over_white, over_white)) + 0.05)
+    assert contrast >= 4.5
