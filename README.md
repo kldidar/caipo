@@ -10,10 +10,10 @@ CAIPO records public policy sources with their provenance, keeps the **core AI p
 
 **A working demonstrator, built on a research platform whose research gates are still closed.**
 
-- The platform foundation (Phase 1) is complete: accounts, roles and permissions, sign-in with TOTP two-step verification, account provisioning, registration on the site for the Reader role ([ADR-0021](docs/adr/0021-registration-for-the-reader-role.md)), and recovery, the registry of countries, languages, and institutions, the general audit record, health endpoints, and structured logging.
+- The platform foundation (Phase 1) is complete: accounts, roles and permissions, sign-in with TOTP two-step verification, account provisioning, registration on the site for the Reader role ([ADR-0021](docs/adr/0021-registration-for-the-reader-role.md)), sign-in with Google for Readers ([ADR-0027](docs/adr/0027-sign-in-with-google-for-readers.md); on a local installation only, off on the public instance), and recovery, the registry of countries, languages, and institutions, the general audit record, health endpoints, and structured logging.
 - Anyone can register a Reader account ([ADR-0021](docs/adr/0021-registration-for-the-reader-role.md)) and contribute **articles**, which a reviewer publishes or declines; an article is labelled as its author's view under CC BY 4.0 and is never evidence ([ADR-0022](docs/adr/0022-contributed-articles.md)).
 - On top of it, the **demonstrator track** ([ADR-0020](docs/adr/0020-demonstrator-track.md)) adds working sources, policies, indicators, analysis runs, search runs, and exports, built ahead of the research gates in a reduced, clearly labelled form.
-- Two **evidence-bound assistants** ([ADR-0025](docs/adr/0025-demonstrator-assistants.md)) answer questions in English or Russian: every statement cites its evidence, references, quotations, and numbers are checked against what is stored, and only statements that pass are shown. They were tested on 33 cases per language; no person has yet checked their answers ([evaluation report](docs/reports/evaluation-day43-assistants.md)).
+- Two **evidence-bound assistants** ([ADR-0025](docs/adr/0025-demonstrator-assistants.md)) answer questions in English or Russian: every statement cites its evidence, references, quotations, and numbers are checked against what is stored, and only statements that pass are shown. The version in use was tested on 33 cases per language on 2026-12-01, and each case gave the result it is scored on ([evaluation report](docs/reports/evaluation-day55-demo-4.md)). No person has yet checked their answers. A model's labels of every statement found each statement shown supported by its evidence ([report](docs/reports/labels-day61-model.md)); that is not a person's check, and the assistants still say so on every answer.
 - What CAIPO guarantees, each with the automated tests that enforce it, is listed on the site's page of guarantees (`/guarantees/`). A public demonstration instance ([ADR-0024](docs/adr/0024-public-demonstration-instance.md)) is deployed; its link is given out after the checks in [docs/INSTANCE.md](docs/INSTANCE.md).
 - The architecture gate stays **NOT READY for Phase 2 and later** ([specification §10](docs/PROJECT_SPECIFICATION.md#10-architecture-gate)). The research decisions it waits for — the domain boundary, the study period, the indicator selection, the rights policy, the ethics review — are open, and nothing in the demonstrator closes them.
 - Progress, Day by Day, is recorded in [docs/EXECUTION_TRACKER.md](docs/EXECUTION_TRACKER.md), the only progress record.
@@ -24,12 +24,12 @@ CAIPO is an independent project with one owner, who is also its researcher and o
 
 The software and most of the documentation are written by an AI coding agent, Claude Code (Anthropic). The agent works under the binding rules in [CLAUDE.md](CLAUDE.md), in units of work recorded one by one in [docs/EXECUTION_TRACKER.md](docs/EXECUTION_TRACKER.md). It may not accept a decision record, close a research question, or merge a change; those stay with the owner. Since 2026-10-03 every change has been a pull request, checked by the required CI jobs.
 
-At a glance, on 2026-11-25:
+At a glance, on 2026-12-04:
 
-- 26 [architecture decision records](docs/adr/README.md), of which two are still proposals and are not built on.
-- More than 5,000 automated tests, run with lint, strict type checking, import-layer contracts, a dependency audit, and a secret scan on every pull request.
+- 27 [architecture decision records](docs/adr/README.md), of which two are still proposals and are not built on.
+- More than 5,700 automated tests, run with lint, strict type checking, import-layer contracts, a dependency audit, and a secret scan on every pull request.
 - Append-only provenance enforced by database triggers, not only by application code.
-- Every page reachable by link checked with axe-core at three widths in both themes, against the WCAG 2.2 AA target.
+- Pages checked with axe-core against the WCAG 2.2 AA target: every page reachable by link at three widths in both themes on 2026-11-11, and the 103 pages of the redesign of 2026-11-29 at 1440 CSS px in both themes and at 390 in the light theme. The sign-in, registration, privacy, and terms pages of 2026-12-02 have not been checked that way yet.
 
 ## What you can do in it
 
@@ -40,8 +40,9 @@ At a glance, on 2026-11-25:
 | ![Economic transformation](docs/images/indicators.webp) | **Economic transformation.** Indicators in layers A (structural change), B (digital transformation), and C (AI-specific outcomes), never combined. Real World Bank values for Turkmenistan and Uzbekistan, with every gap shown as a gap; layer C is reported as having no indicator rather than dropped. An indicator's page shows the formal events of the core AI policies of the same countries above its values, on the same years, in a panel of their own. |
 | ![Analysis](docs/images/analysis.webp) | **Analysis.** Descriptive change between two years, with every input value and its release, SHA-256 fingerprints of inputs and result, a one-click reproducibility check, and CSV and JSON exports carrying their provenance. |
 | ![Search](docs/images/search.webp) | **Searches.** How the absence of a source is recorded: as the bounded outcome of a documented search, never as a document. |
+| ![Research assistant](docs/images/assistant.webp) | **Research assistant.** A question in English or Russian, answered only from the stored values and the demonstration texts. Each statement carries its label and its evidence; the value is checked against the stored observation, and only statements that pass every check are shown. The flags say what is not yet known, such as whether a person has measured the checks for this language. A help assistant answers from the help pages, at the bottom right of every page. |
 | ![Articles](docs/images/articles.webp) | **Articles.** Anyone can [register](docs/images/register.webp) a Reader account and contribute an article. A Reviewer or Administrator, signed in with a second factor, publishes it or declines it with a reason the author sees. Every [article](docs/images/article.webp) is labelled as its author's view, not evidence, and is published under CC BY 4.0. |
-| ![Dark mode](docs/images/indicators-dark.webp) | **Design.** A bespoke design system with light and dark themes, self-hosted fonts that cover Turkmen, Uzbek, and Russian, and layouts down to phone width ([phone](docs/images/phone.webp)). No violation of the WCAG 2.2 A/AA rules found by axe-core on 17 pages in either theme, nor on the registration, article, and indicator pages added since. |
+| ![Dark mode](docs/images/indicators-dark.webp) | **Design.** A bespoke design system with light and dark themes, self-hosted fonts that cover Turkmen, Uzbek, and Russian, and layouts down to phone width ([phone](docs/images/phone.webp)). axe-core found no violation of the WCAG 2.2 A/AA rules on the 103 pages of the redesign, at 1440 CSS px in both themes and at 390 in the light theme; its "needs review" results were not examined. |
 
 ## Real data and demonstration data are never mixed
 
@@ -63,20 +64,24 @@ What is implemented, what is simulated, and what is future work is set out in [d
 
 ## Architecture
 
-A Django modular monolith on PostgreSQL, with server-rendered templates and no JavaScript build step. Apps form layers, and an app imports only from layers below it; seven import contracts check this in CI.
+A Django modular monolith on PostgreSQL, with server-rendered templates and no JavaScript build step. Apps form layers, and an app imports only from layers below it; eight import contracts check this and the other boundaries in CI.
 
 ```mermaid
 flowchart TB
   web["web — pages, forms, charts, exports (only HTTP)"]
+  assistant["assistant — the assistants' pipeline and its records"]
   retrieval["retrieval — search over demonstration texts and help"]
   research["research — analysis runs, search runs"]
+  articles["articles — contributed articles"]
   policies["policies — policies, formal events, provisions"]
   indicators["indicators — indicators, releases, observations"]
   sources["sources — sources, documents, demonstration texts"]
   registry["registry — countries, languages, institutions"]
   accounts["accounts — users, roles, MFA, audit record"]
   core["core — append-only base, data classes"]
-  web --> retrieval --> research --> policies & indicators
+  web --> assistant --> retrieval --> research & articles
+  research --> policies & indicators
+  articles --> accounts
   policies & indicators --> sources --> registry --> accounts --> core
 ```
 
@@ -100,7 +105,7 @@ Sign in as `demo.researcher@caipo.test` (can add records and run analyses) or `d
 To run the checks:
 
 ```sh
-uv run --env-file .env pytest                 # about 5,000 tests, about 12 minutes
+uv run --env-file .env pytest                 # about 5,800 tests, about 12 minutes
 uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run lint-imports
 ```
 
@@ -115,7 +120,7 @@ The Compose file is for local development only, not for deployment.
 | [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md) | Research questions, source rules, epistemic taxonomy, review workflow |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System design, security boundaries, failure modes, deployment |
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Domain model and integrity rules, including the demonstrator's forms (§7a) |
-| [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) | Retrieval, verification, synthesis, evaluation (designed; not built) |
+| [docs/AI_ARCHITECTURE.md](docs/AI_ARCHITECTURE.md) | Retrieval, verification, synthesis, evaluation: built for the demonstrator's assistants (ADR-0025); designed, not built, for the research platform |
 | [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | What is pinned, recorded, and replayable |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | What this research and system cannot support |
 | [docs/INTERFACE_TEXT.md](docs/INTERFACE_TEXT.md) | How pages and messages are worded: no causal claims, no absence presented as proof |

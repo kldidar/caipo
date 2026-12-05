@@ -310,6 +310,19 @@ Use a Google account whose address **has no CAIPO account**. Your Administrator'
 
 To turn it off, empty either value and start the server again. Accounts already made with Google stay, and cannot be signed in to while it is off. Sessions that are open go on until they end.
 
+## The assistants
+
+Optional, and only with a key of the model provider ([ADR-0025](adr/0025-demonstrator-assistants.md)). While `GROQ_API_KEY` is empty, the research assistant at `/assistant/` and the help panel say they are not configured, and everything else works as before. The tests never use it: they use the fake provider.
+
+1. Create a key for Groq's API with your own account, on the free tier. Add no payment method: the project's budget is zero, and without one no call can be charged ([SECURITY.md](../SECURITY.md), "The assistants' foundation as implemented").
+2. Put it in **your own `.env`**, and nowhere else, then start the server again:
+
+   ```
+   GROQ_API_KEY=...
+   ```
+
+Each question is sent to Groq under its terms for the free tier, with the evidence found for it, and stored here with the answer. The model, its settings, and the daily quotas are in the versioned `caipo/assistant/assistant.toml`, not in the environment. Ask about the stored values or the demonstration texts, for example *What share of the population of Uzbekistan used the Internet in 2024?*
+
 ## Contributed articles
 
 Decided in [ADR-0022](adr/0022-contributed-articles.md).

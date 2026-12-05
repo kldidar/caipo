@@ -13,7 +13,7 @@ from django.views.decorators.http import require_safe
 from caipo.web.access import public
 
 # The evaluation report of Day 43, by its path in the repository.
-EVALUATION_REPORT = "docs/reports/evaluation-day43-assistants.md"
+EVALUATION_REPORT = "docs/reports/evaluation-day55-demo-4.md"
 
 
 @public
