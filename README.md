@@ -29,7 +29,7 @@ At a glance, on 2026-12-04:
 - 27 [architecture decision records](docs/adr/README.md), of which two are still proposals and are not built on.
 - More than 5,700 automated tests, run with lint, strict type checking, import-layer contracts, a dependency audit, and a secret scan on every pull request.
 - Append-only provenance enforced by database triggers, not only by application code.
-- Pages checked with axe-core against the WCAG 2.2 AA target: every page reachable by link at three widths in both themes on 2026-11-11, and the 103 pages of the redesign of 2026-11-29 at 1440 CSS px in both themes and at 390 in the light theme. The sign-in, registration, privacy, and terms pages of 2026-12-02 have not been checked that way yet.
+- Pages checked with axe-core against the WCAG 2.2 AA target: every page reachable by link at three widths in both themes on 2026-11-11, and the 105 pages of the current design on 2026-12-05, as four kinds of visitor, at four widths down to 320 CSS px in both themes, with best-practice rules and the contrast results axe-core leaves for a person ([report](docs/reports/accessibility-day63.md)). Not an independent audit.
 
 ## What you can do in it
 
@@ -42,7 +42,7 @@ At a glance, on 2026-12-04:
 | ![Search](docs/images/search.webp) | **Searches.** How the absence of a source is recorded: as the bounded outcome of a documented search, never as a document. |
 | ![Research assistant](docs/images/assistant.webp) | **Research assistant.** A question in English or Russian, answered only from the stored values and the demonstration texts. Each statement carries its label and its evidence; the value is checked against the stored observation, and only statements that pass every check are shown. The flags say what is not yet known, such as whether a person has measured the checks for this language. A help assistant answers from the help pages, at the bottom right of every page. |
 | ![Articles](docs/images/articles.webp) | **Articles.** Anyone can [register](docs/images/register.webp) a Reader account and contribute an article. A Reviewer or Administrator, signed in with a second factor, publishes it or declines it with a reason the author sees. Every [article](docs/images/article.webp) is labelled as its author's view, not evidence, and is published under CC BY 4.0. |
-| ![Dark mode](docs/images/indicators-dark.webp) | **Design.** A bespoke design system with light and dark themes, self-hosted fonts that cover Turkmen, Uzbek, and Russian, and layouts down to phone width ([phone](docs/images/phone.webp)). axe-core found no violation of the WCAG 2.2 A/AA rules on the 103 pages of the redesign, at 1440 CSS px in both themes and at 390 in the light theme; its "needs review" results were not examined. |
+| ![Dark mode](docs/images/indicators-dark.webp) | **Design.** A bespoke design system with light and dark themes, self-hosted fonts that cover Turkmen, Uzbek, and Russian, and layouts down to phone width ([phone](docs/images/phone.webp)). axe-core finds no violation of the WCAG 2.2 A/AA rules on the 105 pages of the current design, at four widths in both themes, after four fixes; each contrast result it leaves for a person was measured, and none is below 4.5:1 ([report](docs/reports/accessibility-day63.md)). |
 
 ## Real data and demonstration data are never mixed
 
