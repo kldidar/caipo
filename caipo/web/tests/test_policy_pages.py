@@ -297,3 +297,27 @@ def test_an_external_address_opens_safely(reader_client: Client, records: dict[s
 
     for tag in re.findall(r'<a [^>]*target="_blank"[^>]*>', page):
         assert 'rel="noopener noreferrer nofollow"' in tag
+
+
+def _ids(page: str) -> list[str]:
+    return re.findall(r'\bid="([^"]+)"', page)
+
+
+def test_each_field_of_the_policy_page_has_an_id_of_its_own(
+    researcher_client: Client, records: dict[str, Any]
+) -> None:
+    # The page holds several forms whose fields share names. With shared ids,
+    # a label would name another form's field, and a field would have no label.
+    shown = _text(researcher_client.get(f"/policies/{records['core']}/"))
+    refused = researcher_client.post(
+        f"/policies/{records['contextual']}/events/add/",
+        {"event_type": "adopted", "effective_date": "2025-02-01", "document": "x"},
+    )
+
+    assert refused.status_code == 400
+    for page in (shown, _text(refused)):
+        assert page.count('name="document"') >= 2
+        ids = _ids(page)
+        assert len(ids) == len(set(ids))
+        for target in re.findall(r'<label for="([^"]+)"', page):
+            assert ids.count(target) == 1

@@ -122,6 +122,17 @@ def test_the_character_is_named_for_what_it_opens(
         assert "Ask AI" not in page and "help assistant" not in page
 
 
+def test_the_link_to_the_help_pages_is_inside_a_landmark(
+    client: Client, user_with_roles: UserFactory
+) -> None:
+    # Content outside every landmark is skipped by those who move by landmark.
+    anonymous = _text(client.get("/"))
+    administrator = _text(verified(Client(), user_with_roles(Role.ADMINISTRATOR)).get("/"))
+
+    for page in (anonymous, administrator):
+        assert re.search(r'<aside aria-label="Help">\s*<a class="guide guide-link"', page)
+
+
 def test_an_anonymous_visitor_may_not_ask(client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     provider = _provider(monkeypatch)
 

@@ -51,6 +51,13 @@ def test_an_anonymous_visitor_is_told_what_caipo_is_and_shown_no_record(client: 
     assert _navigation(page) == ""
 
 
+def test_the_three_layers_on_the_home_page_are_a_named_group(client: Client) -> None:
+    # A name is allowed only on an element with a role; on a plain block it is ignored.
+    page = _text(client.get("/"))
+
+    assert re.search(r'<div class="layers" role="group" aria-label="[^"]+">', page)
+
+
 def test_the_home_page_only_reads(client: Client) -> None:
     assert client.post(HOME).status_code == 405
     assert client.head(HOME).status_code == 200
