@@ -262,7 +262,7 @@ Sign-in with an email address and a password, on Django's own authentication and
 - An attacker using many source addresses and many email addresses is limited only per address. Limiting that needs controls in front of the application.
 - The source is the address the application process sees. Behind a reverse proxy that is the proxy's address, so every visitor would share one source and twenty refusals would throttle sign-in for everyone. Extracting the real client address from a trusted proxy header is a deployment concern, deferred to ADR-0008 (Proposed). No forwarded header is read until then, because a client can write one.
 - Request-rate limiting, connection limits, and filtering belong to the reverse proxy and are not built.
-- The sign-in page is served without a Content Security Policy header. The page contains no script or style. The production policy is deferred to the deployment increment, with ADR-0008.
+- The sign-in page is served without a Content Security Policy header. The page contains no script and no inline style; its one stylesheet comes from the site itself (checked on the public instance on 2026-12-23). The production policy is deferred to the deployment increment, with ADR-0008.
 
 **Retention and secret rotation**
 
