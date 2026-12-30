@@ -567,7 +567,7 @@ Record identifiers are local to the pilot records and carry no meaning. The form
 - The candidate, reader decision, escalation, term gap, contextual entry, and withdrawal records of §3.8, point 9, are used, each marked as a practice-run record. The reader is recorded as "Claude Code (AI model), practice run", and no record says that a person made or checked a decision.
 - Each decision rests only on the text read, by locator. Nothing is taken from the model's own knowledge (§10).
 - There is no re-check and no agreement measure. A model is not blind to its own earlier records, so a second reading would not be independent.
-- The records are kept with the pilot records, in the private location of §3.7, O-10, in a folder of their own. Like pilot records, they hold no quotation and no full text. Where a file is retained, its SHA-256 and how it was obtained are recorded.
+- The records are kept under version control outside this public repository, as §3.7, O-10, requires of pilot records: in the private repository `kldidar/caipo-research`, which already holds the pilot versions of the term lists, in a folder of their own. This does not designate where the pilot's own records are kept, which the project owner records under §3.8, point 1. Like pilot records, the practice-run records hold no quotation and no full text. Where a file is retained, its SHA-256 and how it was obtained are recorded.
 
 **What it may not be used for.** A practice-run record is never cited as evidence, entered as a claim, used as a test fixture, or counted in the pilot's coverage, agreement, or thresholds. A document read in the practice run may be selected for the pilot only if the pilot's reader does not see its practice-run record before completing their own records of it.
 
