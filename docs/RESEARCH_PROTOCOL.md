@@ -1,6 +1,6 @@
 # Research Protocol
 
-Status: Draft for researcher review · Last updated: 2026-11-05
+Status: Draft for researcher review · Last updated: 2026-12-30
 
 Research title: **"AI Policy and Economic Transformation in Central Asia: A Comparative Analysis of Turkmenistan and Uzbekistan"**
 
@@ -40,6 +40,8 @@ A **covered country** is one the study includes; at present, the two above.
 - **DRAFT** text is an operational rule written to carry out that model. The responsible researcher confirms or replaces it.
 - **PROVISIONAL** text records a default that the project owner approved on 2026-10-26 for preparing and running the pilot (§3.7, §3.8). It applies only to the pilot. It does not decide an OPEN point, and it does not count towards the conditions for closing B22 (§3.5).
 - **OPEN** points are undecided. They are listed in §3.5 and are not answered in this protocol.
+
+§3.9 records a decision of the project owner of 2026-12-30: a practice run of the eligibility rules by an AI model before the pilot. It is not the pilot, it decides no OPEN point, and it counts towards no condition of §3.5.
 
 The specification names the researcher as the person who defines both concepts ([PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md) §10, B22). Where the project owner and the responsible researcher are different people, the researcher confirms the approved working model as well. On 2026-10-30 the project owner stated that they are also the responsible researcher and the sole operator: there is no second reader and no other reviewer. Where this protocol allows one reader, the blind re-check is used (§3.7, §3.8), its interval is recorded before the first reading, and the limitation is stated; no record says that an independent second review occurred. **B22 remains open** until the conditions in §3.5 are met.
 
@@ -530,7 +532,7 @@ The report contains no quotation and no text of any document. Whether it may nam
 
 - Full texts and exact bytes are retained only as point 2 allows. They are kept outside this public repository unless a separate rights and handling decision permits otherwise ([RIGHTS_AND_LICENSING.md](RIGHTS_AND_LICENSING.md)). They are external content and are treated as untrusted ([SECURITY.md](../SECURITY.md)).
 - No text of a pilot document, in full or in part, is sent to an external AI or translation provider, or to any other outside service that would process it, while the B7 decision on transmission to a provider is unresolved. This includes machine translation by an external service. Until that decision, a reader uses machine translation as a reading aid (§3.4, rule 2) only with a tool that runs locally and sends no text outside. Where that cannot be assured, the reader works from the original-language text, and no pilot decision relies on machine translation. This protocol names, provides, and requires no translation tool. After that decision, text is sent only where its rights allow it ([RIGHTS_AND_LICENSING.md](RIGHTS_AND_LICENSING.md) §2).
-- Eligibility decisions in the pilot are made by the readers. As with policy coding (§10), no AI tool makes or suggests them.
+- Eligibility decisions in the pilot are made by the readers. As with policy coding (§10), no AI tool makes or suggests them. The practice run of §3.9 is not the pilot and does not change this rule.
 - Pilot records are metadata only and are kept under version control in the location of §3.7, O-10. They hold no quotation, no full text, and no credential. They use these record types:
 
 | Record | Holds |
@@ -545,6 +547,31 @@ The report contains no quotation and no text of any document. Whether it may nam
 | Withdrawal | The document; the reason; the date |
 
 Record identifiers are local to the pilot records and carry no meaning. The format is fixed in detail when the first record is written, and it is versioned with the records. Its fields inform the record that Phase 2 will need (F-1), which is decided separately (§3.7, O-10).
+
+### 3.9 Practice run of the eligibility rules by an AI model (the project owner's decision of 2026-12-30)
+
+**What it is.** On 2026-12-30 the project owner decided that Claude Code, an AI model, applies the eligibility rules to a small set of documents before the pilot, as a practice run. It is not the pilot of §3.8. It meets no condition of §3.5, including condition 3, and its records are never pilot records. The rule of §3.8, point 9, that no AI tool makes or suggests the pilot's eligibility decisions, is unchanged for the pilot.
+
+**Purpose.** To find, before a person reads the pilot's documents, where the rules of §3.1 to §3.4, read with the defaults of §3.7, are unclear, which kinds of case are escalated, and which terms the lists miss. What it finds is a proposal only: a rule or a list changes only by a dated revision that the project owner decides (§12).
+
+**Which texts it may use.**
+
+- Only official documents of a covered country, such as laws, decrees, and resolutions, with the strategies and programmes they approve, and official translations of them, each obtained from an official publisher of legislation. The copyright laws of both covered countries exclude such texts from copyright: in Uzbekistan, Law ЗРУ-42 of 20.07.2006 "Об авторском праве и смежных правах", Article 8; in Turkmenistan, Law No. 257-IV of 10.01.2012 "Об авторском праве и смежных правах", Article 7, also in its text as amended by Law No. 668-V of 25.11.2017. Both articles were read on 2026-12-30, the first on lex.uz and the second in WIPO Lex.
+- No news report, commentary, unofficial translation, or other text that is not an official document. Where it cannot be established that a translation is official, the original-language text is used, or the document is not used.
+- Material under §3.7, O-4, is not selected, as for the pilot.
+
+**Sending text to the model.** For these texts only, and for the practice run only, the project owner allows their text to be sent to the provider that runs Claude Code. This rests on the two articles above. It is not a rights determination ([RIGHTS_AND_LICENSING.md](RIGHTS_AND_LICENSING.md) §2), it decides no part of B7, and it permits no other use: no text is displayed, published, exported, or entered in the application. A publisher's terms of use, where found, are recorded with the candidate.
+
+**How it is run.**
+
+- The candidate, reader decision, escalation, term gap, contextual entry, and withdrawal records of §3.8, point 9, are used, each marked as a practice-run record. The reader is recorded as "Claude Code (AI model), practice run", and no record says that a person made or checked a decision.
+- Each decision rests only on the text read, by locator. Nothing is taken from the model's own knowledge (§10).
+- There is no re-check and no agreement measure. A model is not blind to its own earlier records, so a second reading would not be independent.
+- The records are kept with the pilot records, in the private location of §3.7, O-10, in a folder of their own. Like pilot records, they hold no quotation and no full text. Where a file is retained, its SHA-256 and how it was obtained are recorded.
+
+**What it may not be used for.** A practice-run record is never cited as evidence, entered as a claim, used as a test fixture, or counted in the pilot's coverage, agreement, or thresholds. A document read in the practice run may be selected for the pilot only if the pilot's reader does not see its practice-run record before completing their own records of it.
+
+**Report.** A short report lists the rule points found unclear, the escalation kinds, the term gaps, and the revisions proposed, each for the project owner to decide. Like the pilot report, it contains no quotation and no text of any document.
 
 ## 4. Sources
 
@@ -720,6 +747,7 @@ If the project has a single researcher, independent review is not possible. In t
 | Generating citations | No | References are created only from retrieved, stored passages and observations |
 | Producing correlation, interpretation, or negative-finding statements | No | These require a recorded analysis, a researcher's reasoning, or a recorded search |
 | Approving claims | No | |
+| Practice run of the eligibility rules before the pilot (§3.9) | Yes, by the project owner's decision of 2026-12-30 | Recorded as a model's; never pilot records, evidence, or findings; only official texts that the copyright laws of the covered countries exclude from copyright are sent to the provider |
 | Drawing causal conclusions | No | |
 
 A researcher who uses any AI tool while drafting a claim declares it in the claim's origin. AI assistance in a published output is disclosed.
@@ -746,3 +774,4 @@ Change record:
 - **2026-10-30.** §3 records the project owner's statement that they are also the responsible researcher and the sole operator, with no second reader, and how the one-reader rules then apply. Reason: the owner's statement of that date (tracker Q-1 and Q-6). No OPEN point is decided, no closure condition or blocker status is changed, and B22 remains open. No pilot has been run, so nothing needed re-checking. The software demonstrator of [ADR-0020](adr/0020-demonstrator-track.md) changes nothing in this protocol: its classifications are provisional and are not eligibility decisions or indicator assignments.
 - **2026-11-05.** Four decisions of the project owner recorded. §3.3: the study period is set as a working basis, one common window from 2010 to 2024; the record states the reason for the start year and that the demonstrator had displayed indicator values before the choice (Q-3, Q-5). §3.5: the six conditions for closing B22 are confirmed as binding, and F-9 is resolved (Q-2). §3.8: the owner makes and records the pilot's rights checks, an uncertain case is not kept, and the B7 rights reviewer is named later (Q-8). Reason: the owner's decisions of that date. Effect on earlier decisions: none; no eligibility decision exists yet.
 - **2026-11-05.** §3.1.3 and §3.7 (O-5): the format and location of the terminology lists fixed; the owner's decisions on languages and scripts (Turkmen in Latin script only), readers (none for Uzbek; Russian versions used, with the translation recorded), and the 7-day re-check interval recorded; version 0 of the five lists kept with the pilot records. O-5 stays OPEN. Reason: the owner's decisions of that date.
+- **2026-12-30.** §3.9 added: a practice run of the eligibility rules by an AI model before the pilot, with the texts it may use, the basis on which their text may be sent to the model's provider, how it is recorded, and what it may not be used for. A row added to §10, a note to §3 and to §3.8, point 9. Reason: the project owner's decision of that date, after the term lists reached version 1. No OPEN point is decided, no closure condition or blocker status is changed, B7 and B22 remain open, and the rule that no AI tool makes or suggests the pilot's decisions is unchanged. No pilot has been run and no eligibility decision exists, so nothing needed re-checking.
