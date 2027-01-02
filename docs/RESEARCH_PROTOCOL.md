@@ -1,6 +1,6 @@
 # Research Protocol
 
-Status: Draft for researcher review · Last updated: 2026-12-30
+Status: Draft for researcher review · Last updated: 2027-01-02
 
 Research title: **"AI Policy and Economic Transformation in Central Asia: A Comparative Analysis of Turkmenistan and Uzbekistan"**
 
@@ -123,7 +123,7 @@ Whether a provision or a title names AI is decided against a **terminology list*
 
 The rules are the same for every country and every language. Each row applies the test of §3.1.2. The name of a category never qualifies or disqualifies a document by itself.
 
-In the pilot, the rows that depend on O-1, O-2, O-3, or O-7 are read with the provisional default for that point (§3.7). Outside the pilot, every row stays as written here. The row on security, defence, surveillance, and law enforcement has no provisional default: that material is not in the pilot (§3.7, O-4).
+In the pilot, the rows that depend on O-1, O-2, O-3, or O-7 are read with the provisional default for that point (§3.7). Outside the pilot, every row stays as written here. The row on security, defence, surveillance, and law enforcement has no provisional default: that material is not in the pilot. Since 2027-01-02 it is kept out of the pilot provision by provision (§3.7, O-4).
 
 | Material | Enters the core corpus when | What is coded | Otherwise | Where judgement cannot be avoided |
 |---|---|---|---|---|
@@ -285,12 +285,12 @@ The project owner approved the working model, not every detail of it. These deci
 
 | # | Decision | Linked to | Status on 2026-10-26 |
 |---|---|---|---|
-| O-1 | The complete set of eligible instrument forms and legal-status categories, including instruments without binding force. Whether drafts and never-adopted instruments can be contextual material. | F-5, F-11, B7 | OPEN. Provisional pilot default (§3.7). |
-| O-2 | The scope of issuing authorities: national bodies only, or subnational and special-status bodies too | F-5 | OPEN. Provisional pilot default (§3.7). |
+| O-1 | The complete set of eligible instrument forms and legal-status categories, including instruments without binding force. Whether drafts and never-adopted instruments can be contextual material. | F-5, F-11, B7 | OPEN. Provisional pilot default (§3.7), with two pilot rules added on 2027-01-02. |
+| O-2 | The scope of issuing authorities: national bodies only, or subnational and special-status bodies too | F-5 | OPEN. Provisional pilot default (§3.7), with one pilot rule added on 2027-01-02. |
 | O-3 | The treatment of international commitments that a covered country signed, joined, or endorsed | F-12 | OPEN. Provisional pilot default (§3.7). |
-| O-4 | The treatment of security, defence, surveillance, and law-enforcement instruments and provisions | B20 (§11), F-15 | OPEN. No pilot default; the material is not in the pilot. |
-| O-5 | The verified terminology lists: who compiles and verifies each, whether a second reader is required, how inflected and derived forms are matched, and the rules for reviewing ambiguous cases. | F-14 | OPEN. Provisional workflow for the pilot (§3.7), applied on 2026-11-05: languages, scripts, readers, and the re-check interval recorded; version 0 of each list (candidates) kept with the pilot records. No list is checked yet. |
-| O-6 | Whether an instrument adopted before the study period and in force during it qualifies, and which formal dates place an instrument inside the period | B8, F-6 | OPEN. Provisional pilot rule (§3.7); it cannot be applied until B8 sets the period. |
+| O-4 | The treatment of security, defence, surveillance, and law-enforcement instruments and provisions | B20 (§11), F-15 | OPEN. No pilot default; the material is not in the pilot. Since 2027-01-02 it is kept out provision by provision (§3.7). |
+| O-5 | The verified terminology lists: who compiles and verifies each, whether a second reader is required, how inflected and derived forms are matched, and the rules for reviewing ambiguous cases. | F-14 | OPEN. Provisional workflow for the pilot (§3.7), applied on 2026-11-05: languages, scripts, readers, and the re-check interval recorded; version 0 of each list (candidates) kept with the pilot records. The Turkmen, Russian, and English lists are version 1 after their checks, the re-check a model's, made at the owner's instruction (execution tracker, 2026-12-30). The Uzbek lists hold candidates only; on 2027-01-02 two were added to the Uzbek Cyrillic list and the handling of Russian versions marked as unofficial translations was recorded (§3.7). |
+| O-6 | Whether an instrument adopted before the study period and in force during it qualifies, and which formal dates place an instrument inside the period | B8, F-6 | OPEN. Provisional pilot rule (§3.7), applied on the working basis of the period (§3.3). On 2027-01-02 the outcome for an instrument outside the period was added. |
 | O-7 | Which categories of broader policy, beyond the four the approved model names (digital economy, data governance, telecommunications, and education), are contextual. In particular, whether sector policy and general research policy without AI-related provisions are contextual or excluded. | — | OPEN. Provisional pilot default (§3.7). |
 | O-8 | Whether a contextual document may ever be ingested in full, and on what condition. Until decided, none is. | B7, F-13 | OPEN. Provisional pilot default: metadata only (§3.7). |
 | O-9 | Confirmation or replacement of the DRAFT rules in §3.1 to §3.4, including the test for an AI-focused instrument and the one-layer rule for indicators | — | OPEN. The five outcomes are kept for the pilot; two further rules are DRAFT, to be tested (§3.7). |
@@ -350,6 +350,11 @@ In this section, "recorded as excluded", "escalated", and "recorded" refer to th
 - A document behind a paywall, or one whose right to be obtained or retained is unresolved, is flagged for review under B7. It is not downloaded or retained for the pilot (§3.8, point 2). The pilot decides no rights question.
 - The final list of eligible forms and legal-status categories needs the researcher's verification and any necessary rights review. The data model cannot yet record every form or the legal status (F-5, F-11).
 
+**Added on 2027-01-02 (the project owner's decisions of that date, after the practice run of §3.9):**
+
+- **Where a legal status is established.** Where a text does not state its legal status in words, the place where it is established may be its form as the text names it, such as a law, a decree, or a resolution, read with its operative formula and its operative provisions that order, approve, or establish something. The record names the form, gives the locators of the formula and of those provisions, and says that the status was read from them.
+- **Resolutions of a legislature that only take note, recommend, or direct its own bodies.** A resolution of a legislature, or of one of its chambers, whose operative provisions only take information as noted, recommend something to another authority, or direct the chamber's own committees or officers, is not a policy instrument in the pilot. It is recorded as excluded, with that reason, and the exclusion is never presented as evidence that a country has no AI policy. The resolution may later be used as a source of what was reported to the legislature (§4.1), never as evidence of what a policy instrument says. A resolution with an operative provision that binds an authority outside the chamber is assessed under the ordinary rules.
+
 **O-2. Issuing authorities (PROVISIONAL).**
 
 - The core boundary for the pilot is national-level public authorities of a covered country.
@@ -357,6 +362,10 @@ In this section, "recorded as excluded", "escalated", and "recorded" refer to th
 - An issuer whose level is ambiguous is escalated.
 - An exclusion under this default marks a boundary of the study. It is never presented as evidence that a country has no AI policy, at any level of government.
 - Each pilot decision states whether the issuer fits one of the eight institution kinds ([DATA_MODEL.md](DATA_MODEL.md) §3.2), as read from the instrument that founds or mandates it. An issuer that fits none is recorded as fitting none. It is never mapped to an inaccurate kind. The kinds known to be missing are listed in F-5.
+
+**Added on 2027-01-02 (the project owner's decision of that date, after the practice run of §3.9):**
+
+- Where the text of a law names no body that adopted it, the issuer may be established from the official bulletin that the law's heading cites as the place of its publication. The issuer is recorded as the body named in the bulletin's title, with the bulletin reference as its locator, and the record says that it was established from the bulletin and not from the law's text. Where no bulletin is cited, the record says that the adopting body is not established from the text. Whether the issuer fits an institution kind is still read from the instrument that founds or mandates it.
 
 **O-3. International commitments (PROVISIONAL).**
 
@@ -369,7 +378,12 @@ In this section, "recorded as excluded", "escalated", and "recorded" refer to th
 **O-4. Security, defence, surveillance, and law enforcement (OPEN, pending B20).**
 
 - No provisional default. The point stays OPEN until the researcher has confirmed whether institutional ethics review applies (B20, §11) and the project owner has decided the point.
-- This material is not selected for the pilot. It stays out of the pilot until the researcher has confirmed whether institutional ethics review applies, any review that applies has given its approval, and the project owner has decided O-4. A selected document found to contain it is withdrawn from the pilot as soon as that is found. The withdrawal and its reason are recorded, the material is not assessed further, and the document is not counted in agreement results. Where possible it is replaced by another candidate with the same selection label.
+- This material is not selected for the pilot. It stays out of the pilot until the researcher has confirmed whether institutional ethics review applies, any review that applies has given its approval, and the project owner has decided O-4.
+- **How it is kept out (the project owner's decision of 2027-01-02, after the practice run of §3.9).** The material is kept out provision by provision. This rule is not a default for O-4: it says only how the material stays out of the pilot.
+  - A provision that provides for something in security, defence, surveillance, or law enforcement, such as a measure, a power, a permission, or an exception, is held back, including where it applies AI to any of them. A held-back provision is recorded by locator, with the reason, and is not assessed, coded, counted, or quoted. Information security and cybersecurity belong to data governance (O-7, category 2) and are not held back for that reason alone.
+  - Where such a field is only named, in a list or a statistic, and the provision provides for nothing in it, the provision is not held back. The reader records the case for escalation review, as for the DRAFT rules of O-9, and the decision on the document stands.
+  - The rest of the document is assessed under the ordinary rules. Its decision record lists the held-back provisions, and the pilot report states how many documents had any.
+  - A document is withdrawn from the pilot as a whole when its title or stated purpose makes such material its primary subject, or when a held-back provision names AI by a listed term and no assessed provision is AI-related, because its outcome would then turn on the material held back. The withdrawal and its reason are recorded, the material is not assessed further, and the document is not counted in agreement results. Where possible it is replaced by another candidate with the same selection label.
 - Nothing in this protocol bypasses, narrows, or redefines B20. When B20 must be answered is F-15.
 
 **O-5. Terminology lists (PROVISIONAL workflow; no list exists).**
@@ -394,6 +408,11 @@ This protocol proposes no term in any language.
 - **Step 5.** There is no second reader, so the owner re-checks every entry at least **7 days** after the first check, without consulting it. The interval was recorded on 2026-11-05, before the first check.
 - **Step 9.** The pilot versions are kept in the private store of working records (A4).
 
+**Applied on 2027-01-02 (the project owner's decisions of that date, after the practice run of §3.9):**
+
+- **Step 2, Uzbek instruments.** The decision of 2026-11-05 stands: an Uzbek instrument is assessed on its Russian version where one exists, with the Russian list. In the practice run, an official publisher of legislation marked parts of the Russian text of an Uzbek instrument as an unofficial translation. A decision on such a text records the translation as unofficial, with the publisher's marking and its locator, and gives the translator as the publisher states it, or "not stated" (§3.4, rule 1). A Russian version is recorded as an official translation only where the publisher marks it so. Each decision on a translation is checked against the Uzbek original when a reader of Uzbek is found. Until then it is marked as not checked against the original, and the pilot report gives these decisions separately. Where no Russian version exists, the instrument is escalated (§3.4, rule 3). Decisions made this way do not meet condition 2 or 3 of §3.5 for either Uzbek script.
+- **Step 3, two candidates added to the Uzbek Cyrillic list.** Two terms that an official Uzbek text in Cyrillic script itself classes among AI technologies, found in the practice run, are added to that list as candidates, in a new version: the terms for machine learning and for a large language model. Like every candidate, they count for nothing until checked. Their Latin-script forms have no named reference yet and are not added.
+
 **O-6. Instruments adopted before the study period (PROVISIONAL rule; applying it depends on B8).**
 
 - An instrument meets the time condition when its formal validity overlaps the study period. A formal text must establish that it was adopted or entered into force on or before the last day of the period. No formal text may establish that it expired or was repealed before the first day.
@@ -402,6 +421,12 @@ This protocol proposes no term in any language.
 - An unknown or ambiguous date is escalated. No date is inferred from a publication date or a later report (§3.4 rule 8).
 - Until B8 sets the period, the pilot records the dates and their evidence, and records that the time condition cannot yet be applied. It decides for no instrument whether it falls inside the period.
 - **Effect on RQ4.** An instrument adopted before the period is part of the setting in which every indicator value in the period is observed. A temporal comparison around its adoption would rest on observations from before the period, and whether the study uses any is part of B8. In a temporal comparison around a later event, such instruments are among the alternative explanations that an interpretation has to consider (§5, rule 5). Nothing about them is stated as an effect (§8).
+
+**Added on 2027-01-02 (the project owner's decision of that date, after the practice run of §3.9):**
+
+- The period is set as a working basis (§3.3), so the pilot applies the time condition, and the bullet above on the time before B8 sets the period no longer applies to it. An instrument whose formal dates, as found, all fall after the last day of the period, with no formal text establishing that it was adopted or entered into force on or before that day, does not meet the condition; nor does one that a formal text establishes expired or was repealed before the first day. It is recorded as excluded, with the reason "outside the study period", its formal dates with their locators, and where and when they were checked. An unknown or ambiguous date is still escalated.
+- Such an exclusion marks a boundary of the study. It is never presented as evidence that a country had no AI policy, in the period or after it.
+- Candidates dated after the period are left out before selection (§3.8, point 3), so few such instruments reach a reader.
 
 **O-7. Contextual categories (PROVISIONAL).**
 
@@ -469,7 +494,7 @@ The questions in §2 are not revised here. The revised questions must satisfy th
 - the location of the pilot records (§3.7, O-10);
 - the intended size of each sample, with a reason.
 
-**2. Candidates.** The researcher supplies the candidate documents, or verifies each candidate before it can be selected. For each candidate the researcher records how it was found (where, when, and with which queries in which language and list version). Candidates that fall under O-4 are not selected (§3.7).
+**2. Candidates.** The researcher supplies the candidate documents, or verifies each candidate before it can be selected. For each candidate the researcher records how it was found (where, when, and with which queries in which language and list version). A candidate whose primary subject falls under O-4 is not selected, and in any other candidate the provisions that fall under it are held back (§3.7).
 
 B7 is open, and a document being publicly available does not by itself establish that it may be downloaded, retained, or copied. Therefore:
 
@@ -483,6 +508,7 @@ B7 is open, and a document being publicly available does not by itself establish
 - The researcher draws two disjoint samples from the candidates, one for the calibration round and one for the validation round. No document is in both.
 - Each sample is stratified by country, by language and script, and by the outcome the selector expects. It includes the cases the rules name as hard: mixed-subject titles, AI named among several technologies, instruments without binding force, issuers of unclear level, domestic acts concerning international commitments, amended instruments, incomplete formal dates, and documents available only in translation.
 - The expected outcome is a selection label only. Readers do not see it. Where possible, the person who selects is not a reader.
+- Candidates whose date of issue, as the source in which they were found shows it, is after the last day of the study period (§3.3) are not selected (the project owner's decision of 2027-01-02, after the practice run of §3.9). This is a selection step, not an eligibility decision. The date field used and the number of candidates left out are recorded with the selection. A candidate left out is not recorded as excluded, and it is never read as evidence about a country's policy.
 - Coverage is assessed for each language and script actually used: how many documents of each expected outcome and each hard case each sample holds. A language, script, outcome, or hard case for which no candidate could be found, obtained, or lawfully retained (point 2) is recorded as a coverage limitation of the pilot. It is never read as evidence that a country lacks such a policy, or lacks AI policy at all.
 
 **4. Rounds.**
@@ -508,7 +534,7 @@ B7 is open, and a document being publicly available does not by itself establish
 - Each difference receives a reconciliation record: what differed, its cause (unclear rule, missing or ambiguous term, reading error, translation, open point, or another cause, described), the resolution, and any rule or list change it led to.
 - Each escalation is given a kind, so that every recurring kind receives one written resolution (§3.1.6). An unresolved escalation stays listed with its reason.
 - The term-gap log records false hits and missed terms (§3.7, O-5, step 7). In each sample, the reader or readers read part of the documents in full, not only where the list matches, to find terms the list misses. That part is chosen before reading.
-- Withdrawals under §3.7, O-4, are recorded with their reason.
+- Withdrawals and held-back provisions under §3.7, O-4, are recorded with their reason.
 
 **7. Agreement, re-check, and acceptance thresholds.**
 
@@ -544,7 +570,7 @@ The report contains no quotation and no text of any document. Whether it may nam
 | Escalation | The document; the reason; the kind; the resolution and its date, or "unresolved" |
 | Term gap | The list and its version; the term as written; the locator; false hit or missed term; the decision; the resulting version |
 | Contextual entry | The items that §3.1.5 requires for contextual material |
-| Withdrawal | The document; the reason; the date |
+| Withdrawal | The document; whether the whole document is withdrawn or provisions are held back, with their locators; the reason; the date |
 
 Record identifiers are local to the pilot records and carry no meaning. The format is fixed in detail when the first record is written, and it is versioned with the records. Its fields inform the record that Phase 2 will need (F-1), which is decided separately (§3.7, O-10).
 
@@ -775,3 +801,4 @@ Change record:
 - **2026-11-05.** Four decisions of the project owner recorded. §3.3: the study period is set as a working basis, one common window from 2010 to 2024; the record states the reason for the start year and that the demonstrator had displayed indicator values before the choice (Q-3, Q-5). §3.5: the six conditions for closing B22 are confirmed as binding, and F-9 is resolved (Q-2). §3.8: the owner makes and records the pilot's rights checks, an uncertain case is not kept, and the B7 rights reviewer is named later (Q-8). Reason: the owner's decisions of that date. Effect on earlier decisions: none; no eligibility decision exists yet.
 - **2026-11-05.** §3.1.3 and §3.7 (O-5): the format and location of the terminology lists fixed; the owner's decisions on languages and scripts (Turkmen in Latin script only), readers (none for Uzbek; Russian versions used, with the translation recorded), and the 7-day re-check interval recorded; version 0 of the five lists kept with the pilot records. O-5 stays OPEN. Reason: the owner's decisions of that date.
 - **2026-12-30.** §3.9 added: a practice run of the eligibility rules by an AI model before the pilot, with the texts it may use, the basis on which their text may be sent to the model's provider, how it is recorded, and what it may not be used for. A row added to §10, a note to §3 and to §3.8, point 9. Reason: the project owner's decision of that date, after the term lists reached version 1. No OPEN point is decided, no closure condition or blocker status is changed, B7 and B22 remain open, and the rule that no AI tool makes or suggests the pilot's decisions is unchanged. No pilot has been run and no eligibility decision exists, so nothing needed re-checking.
+- **2027-01-02.** The project owner's decisions on the seven proposals of the practice run's report (§3.9), each recorded in §3.7 as a rule for the pilot. O-4: the material is kept out of the pilot provision by provision, and a document is withdrawn as a whole only when that material is its primary subject or its outcome would turn on it (P1). O-5: how a Russian version marked as an unofficial translation is recorded for an Uzbek instrument (P2), and two candidates added to the Uzbek Cyrillic list (P7). O-6: the outcome for an instrument outside the study period (P3), with a selection filter in §3.8, point 3. O-1: where a legal status is established when a text does not state it (P4), and resolutions of a legislature that only take note, recommend, or direct the chamber's own bodies (P6). O-2: the issuer of a law whose text names no adopting body (P5). §3.1.4, §3.5, and §3.8, points 2, 3, 6, and 9, aligned with them, and the status of O-5 in §3.5 brought up to date. Reason: the practice run of 2026-12-31 showed these points unclear; its report is kept with its records. No OPEN point is decided: each rule applies to the pilot only. No closure condition or blocker status is changed; O-4, B20, B7, and B22 remain open. No pilot has been run and no eligibility decision exists, so nothing needed re-checking. The practice run's records are not pilot decisions and are not re-checked.
