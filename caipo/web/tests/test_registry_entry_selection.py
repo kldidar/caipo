@@ -217,9 +217,12 @@ def test_without_a_selection_no_form_posts_with_one(researcher: Client, records:
     assert not any("?" in action for action in actions)
 
 
+# The digits are long because the page shows random public identifiers: on
+# 2027-01-02 "1234" occurred in one of them by chance (CI run 53291885481), and
+# the last assertion below failed although nothing was reflected.
 @pytest.mark.parametrize(
     "value",
-    ["", "not-an-identifier", "1234", "<script>alert(1)</script>", "x" * 5000],
+    ["", "not-an-identifier", "1234567890123", "<script>alert(1)</script>", "x" * 5000],
     ids=["empty", "text", "digits", "markup", "very-long"],
 )
 def test_a_selection_that_is_not_an_identifier_is_refused_with_400(

@@ -81,6 +81,8 @@ Classifying instruments, sectors, and objectives involves judgement. With few co
 
 The project has one researcher: on 2026-10-30 the project owner stated that they are the sole owner, operator, and researcher, with no second reader. Claims are therefore self-reviewed, and this is labelled on each claim. Where the protocol allows one reader, a blind re-check after a recorded interval replaces a second reader; it reduces some errors of a single reading but is not independent review, and agreement between readers cannot be measured.
 
+The pilot of the eligibility rules ([RESEARCH_PROTOCOL.md](RESEARCH_PROTOCOL.md) §3.8) is run by an AI model, Claude Code, at the owner's decision of 2027-01-02 (§3.10 there). Its eligibility decisions and its re-check are the model's. The re-check measures the model's consistency with itself, not agreement between people, and no person has assessed the model's reading of the documents' languages. The rule revisions, escalation resolutions, and acceptance thresholds remain the owner's decisions.
+
 ## 3. Empirical working assumptions (all unverified)
 
 These are concerns to investigate, not findings. None has a source in CAIPO.
